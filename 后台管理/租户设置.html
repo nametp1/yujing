@@ -174,6 +174,8 @@
   .modal-mask.open{display:block}
   .modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:780px;max-height:88vh;background:#fff;border-radius:10px;box-shadow:0 24px 64px rgba(20,35,55,.22);display:flex;flex-direction:column;overflow:hidden;z-index:201}
   .th-tip{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:4px;border-radius:50%;background:#e3f7fa;color:#1899a8;font-size:10px;font-weight:600;line-height:1;cursor:help;vertical-align:middle}
+  .page-note{display:flex;align-items:center;gap:8px;margin:0 16px 12px;padding:10px 14px;background:#f5f8ff;border:1px solid #e3ecff;border-radius:8px;font-size:13px;color:#4a6fa5;line-height:1.5}
+  .page-note svg{color:#7aa0d8}
 </style>
 </head>
 <body>
@@ -220,6 +222,7 @@
           <button class="btn primary" onclick="doQuery(this)">查询</button><button class="btn" onclick="resetQuery(this)">重置</button>
           <button class="btn primary" onclick="openTenantConfig(null)">＋ 新建租户</button>
         </div>
+        <div class="page-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg><span>后台关闭该通知后，对应租户的预警数据将不再入库</span></div>
         <div class="table-wrap"><table class="table" id="tenantTable">
           <thead><tr><th>用户 ID</th><th>租户名称</th><th>租户备注</th><th title="已配置：该租户已勾选的预警事件数量&#10;总量：平台全部预警事件数量&#10;例如 6 / 12 表示该租户订阅了 12 条中的 6 条">已配置 / 总量<span class="th-tip">?</span></th><th>操作</th></tr></thead>
           <tbody>

@@ -201,6 +201,56 @@
 
   .filter-chip svg { flex-shrink: 0; }
 
+  .level-chip {
+    position: relative;
+    overflow: visible;
+  }
+
+  .level-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 128px;
+    padding: 6px;
+    background: #ffffff;
+    border: 1px solid #eceef1;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(20, 35, 55, 0.12);
+    z-index: 30;
+  }
+
+  .level-menu.open {
+    display: block;
+  }
+
+  .level-option {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #333333;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .level-option:hover,
+  .level-option:active {
+    background: #f5f6f8;
+  }
+
+  .level-option.active {
+    background: #fff1f2;
+    color: #e60012;
+    font-weight: 600;
+  }
+
   /* ===== 预警卡片 ===== */
   .warn-list {
     padding: 12px 16px 0;
@@ -213,6 +263,18 @@
     background: #ffffff;
     border-radius: 10px;
     padding: 16px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  .warn-card:active {
+    background: #fafafa;
+    transform: scale(0.995);
+  }
+
+  .warn-card:focus-visible {
+    outline: 2px solid #e60012;
+    outline-offset: 2px;
   }
 
   .warn-dev {
@@ -370,7 +432,7 @@
       </svg>
     </div>
     <div class="nav-title">设备预警</div>
-    <div class="nav-setting" onclick="toast('预警设置')">
+    <div class="nav-setting" onclick="window.location.href='预警设置.html'" role="button" tabindex="0" aria-label="预警设置">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -402,6 +464,19 @@
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="6 9 12 15 18 9"></polyline>
       </svg>
+    </div>
+    <div class="filter-chip level-chip" id="levelChip" onclick="toggleLevelMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleLevelMenu(event);}" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-label="预警等级筛选">
+      <span id="levelLabel">全部等级</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+      <div class="level-menu" id="levelMenu">
+        <button type="button" class="level-option active" data-value="" onclick="selectLevel(event,'')">全部等级</button>
+        <button type="button" class="level-option" data-value="高风险" onclick="selectLevel(event,'高风险')">高风险</button>
+        <button type="button" class="level-option" data-value="中风险" onclick="selectLevel(event,'中风险')">中风险</button>
+        <button type="button" class="level-option" data-value="低风险" onclick="selectLevel(event,'低风险')">低风险</button>
+        <button type="button" class="level-option" data-value="提示" onclick="selectLevel(event,'提示')">提示</button>
+      </div>
     </div>
   </div>
 
@@ -435,14 +510,14 @@
 
 <script>
   var DATA = [
-    { dev: 'HSZX2431003332', tag: '长时间怠速', level: '中危', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:23:12' },
-    { dev: 'HSZX2431003462', tag: '长时间怠速', level: '中危', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:22:36' },
-    { dev: 'HRZX2431014230', tag: '长时间怠速', level: '低危', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:22:16' },
-    { dev: 'HRZX2431014148', tag: '长时间怠速', level: '低危', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:21:58' }
+    { dev: 'HSZX2431003332', tag: '长时间怠速', level: '中风险', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:23:12' },
+    { dev: 'HSZX2431003462', tag: '长时间怠速', level: '中风险', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:22:36' },
+    { dev: 'HRZX2431014230', tag: '长时间怠速', level: '低风险', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:22:16' },
+    { dev: 'HRZX2431014148', tag: '长时间怠速', level: '低风险', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:21:58' }
   ];
 
   function lvCls(lv) {
-    return { '高危': 'lv-high', '中危': 'lv-medium', '低危': 'lv-low', '提示': 'lv-info', '停车提示': 'lv-hint' }[lv] || 'lv-hint';
+    return { '高风险': 'lv-high', '中风险': 'lv-medium', '低风险': 'lv-low', '提示': 'lv-info' }[lv] || 'lv-hint';
   }
 
   function esc(v) {
@@ -451,10 +526,41 @@
     });
   }
 
+  var currentLevel = '';
+
+  function toggleLevelMenu(e) {
+    if (e) e.stopPropagation();
+    var menu = document.getElementById('levelMenu');
+    var chip = document.getElementById('levelChip');
+    var open = menu.classList.toggle('open');
+    chip.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function selectLevel(e, value) {
+    if (e) e.stopPropagation();
+    currentLevel = value;
+    document.getElementById('levelLabel').textContent = value || '全部等级';
+    document.querySelectorAll('#levelMenu .level-option').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-value') === value);
+    });
+    document.getElementById('levelMenu').classList.remove('open');
+    document.getElementById('levelChip').setAttribute('aria-expanded', 'false');
+    renderList();
+  }
+
+  document.addEventListener('click', function (e) {
+    var menu = document.getElementById('levelMenu');
+    if (!menu || e.target.closest('.level-chip')) return;
+    menu.classList.remove('open');
+    document.getElementById('levelChip').setAttribute('aria-expanded', 'false');
+  });
+
   function renderList() {
     var kw = (document.getElementById('kw').value || '').trim().toLowerCase();
+    var level = currentLevel;
     var rows = DATA.filter(function (d) {
-      return !kw || d.dev.toLowerCase().indexOf(kw) > -1 || d.desc.toLowerCase().indexOf(kw) > -1;
+      return (!level || d.level === level)
+        && (!kw || d.dev.toLowerCase().indexOf(kw) > -1 || d.desc.toLowerCase().indexOf(kw) > -1);
     });
 
     var box = document.getElementById('list');
@@ -464,7 +570,7 @@
     }
 
     box.innerHTML = rows.map(function (d) {
-      return '<div class="warn-card">'
+      return '<div class="warn-card" data-dev="' + esc(d.dev) + '" role="button" tabindex="0" aria-label="查看设备 ' + esc(d.dev) + ' 的预警详情">'
         + '<div class="warn-dev">' + esc(d.dev) + '</div>'
         + '<div class="warn-tags">'
         + '<span class="warn-tag">' + esc(d.tag) + '</span>'
@@ -475,6 +581,24 @@
         + '</div>';
     }).join('');
   }
+
+  function openDetail(dev) {
+    window.location.href = '预警详情.html?dev=' + encodeURIComponent(dev);
+  }
+
+  document.getElementById('list').addEventListener('click', function (e) {
+    var card = e.target && e.target.closest ? e.target.closest('.warn-card') : null;
+    if (card && card.dataset.dev) openDetail(card.dataset.dev);
+  });
+
+  document.getElementById('list').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var card = e.target && e.target.closest ? e.target.closest('.warn-card') : null;
+    if (card && card.dataset.dev) {
+      e.preventDefault();
+      openDetail(card.dataset.dev);
+    }
+  });
 
   function toast(msg) {
     var t = document.getElementById('toast');
