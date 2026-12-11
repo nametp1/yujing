@@ -136,62 +136,110 @@
     gap: 12px;
   }
 
-  .row-card {
+  .category-card {
     background: #f7f7f8;
     border-radius: 12px;
     padding: 16px;
   }
 
-  .row-main {
+  .category-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     min-height: 28px;
-    cursor: pointer;
   }
 
-  .row-title {
+  .category-name {
     font-size: 17px;
-    font-weight: 500;
+    font-weight: 600;
     color: #1a1a1a;
     line-height: 1.35;
-    flex-shrink: 0;
   }
 
-  .row-right {
+  .category-toggle {
     display: flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
-    color: #8c8c8c;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
   }
 
-  .row-hint {
-    font-size: 13px;
-    color: #8c8c8c;
-    line-height: 1.4;
-    text-align: right;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .category-toggle:active { opacity: 0.6; }
+
+  .cat-caret {
+    color: #777777;
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+  }
+
+  .category-card.collapsed .cat-caret {
+    transform: rotate(-90deg);
+  }
+
+  .category-card.collapsed .event-list {
+    display: none;
+  }
+
+  .category-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .category-state {
+    font-size: 12px;
+    line-height: 1;
     white-space: nowrap;
   }
 
-  .chevron {
-    flex-shrink: 0;
-    color: #b5b5b5;
+  .category-state.is-on { color: #1a9c5b; }
+  .category-state.is-off { color: #8c8c8c; }
+  .category-state.is-mixed { color: #ed7b0b; }
+
+  .event-list {
+    margin-top: 4px;
   }
 
-  .row-desc {
-    margin-top: 10px;
+  .event-item {
+    padding: 14px 0 2px;
+    border-top: 1px solid #ececee;
+  }
+
+  .event-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 28px;
+  }
+
+  .event-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1a1a1a;
+    line-height: 1.4;
+    min-width: 0;
+  }
+
+  .event-desc {
+    margin-top: 8px;
+    padding-right: 4px;
     font-size: 13px;
     color: #8c8c8c;
-    line-height: 1.75;
+    line-height: 1.7;
   }
 
   .param-link {
     display: inline-block;
-    margin-top: 10px;
+    margin-top: 8px;
     border: 0;
     background: transparent;
     padding: 0;
@@ -235,6 +283,26 @@
 
   .switch.on::after {
     left: 22px;
+  }
+
+  .switch.mixed {
+    background: linear-gradient(90deg, #c00000 50%, #d2d2d4 50%);
+  }
+
+  /* 分类级小开关 */
+  .switch.small {
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+  }
+
+  .switch.small::after {
+    width: 22px;
+    height: 22px;
+  }
+
+  .switch.small.on::after {
+    left: 20px;
   }
 
   .toast {
@@ -292,74 +360,155 @@
 
   <!-- 内容 -->
   <div class="content">
-    <div class="settings-list">
-
-      <div class="row-card">
-        <div class="row-main">
-          <span class="row-title">油位提醒</span>
-          <div class="switch" onclick="toggleSwitch(this)" role="switch" aria-checked="false" tabindex="0"></div>
-        </div>
-        <div class="row-desc">对设备的油位到达临界点进行预警提醒，提高设备工作效率。</div>
-        <button class="param-link" type="button" onclick="toast('预警参数设置')">预警参数设置</button>
-      </div>
-
-      <div class="row-card">
-        <div class="row-main">
-          <span class="row-title">高水温</span>
-          <div class="switch on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" tabindex="0"></div>
-        </div>
-        <div class="row-desc">对设备的冷却水温进行实时监控，过高预警提醒，防止设备因水温过高发生故障。</div>
-        <button class="param-link" type="button" onclick="toast('预警参数设置')">预警参数设置</button>
-      </div>
-
-      <div class="row-card">
-        <div class="row-main">
-          <span class="row-title">离线设备</span>
-          <div class="switch on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" tabindex="0"></div>
-        </div>
-        <button class="param-link" type="button" onclick="toast('预警参数设置')">预警参数设置</button>
-      </div>
-
-      <div class="row-card">
-        <div class="row-main">
-          <span class="row-title">长时间停机</span>
-          <div class="switch on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" tabindex="0"></div>
-        </div>
-        <button class="param-link" type="button" onclick="toast('预警参数设置')">预警参数设置</button>
-      </div>
-
-      <div class="row-card">
-        <div class="row-main">
-          <span class="row-title">长时间怠速</span>
-          <div class="switch on" onclick="toggleSwitch(this)" role="switch" aria-checked="true" tabindex="0"></div>
-        </div>
-        <button class="param-link" type="button" onclick="toast('预警参数设置')">预警参数设置</button>
-      </div>
-
-    </div>
+    <div class="settings-list" id="settingsList"></div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
+  var CATEGORIES = [
+    {
+      name: '驾驶安全',
+      events: [
+        { name: '下车危险驾驶报警', desc: '离车时未完成安全确认动作', on: true },
+        { name: '急加速报警', desc: '瞬时加速度超过安全范围', on: true },
+        { name: '急刹车报警', desc: '瞬时减速度超过安全范围', on: false },
+        { name: '疲劳驾驶报警', desc: '连续驾驶超过设定时长', on: true }
+      ]
+    },
+    {
+      name: '位置预警',
+      events: [
+        { name: '电子围栏报警', desc: '设备进出电子围栏区域', on: true },
+        { name: '驶入禁行区', desc: '设备驶入设定禁行区域', on: true }
+      ]
+    },
+    {
+      name: '作业安全',
+      events: [
+        { name: '设备未报备工作', desc: '设备作业但未查询到派单记录', on: true },
+        { name: '主动安全报警', desc: '主动安全系统触发报警', on: true }
+      ]
+    },
+    {
+      name: '设备异常',
+      events: [
+        { name: '油位提醒', desc: '对设备的油位到达临界点进行预警提醒，提高设备工作效率。', on: false },
+        { name: '高水温', desc: '对设备的冷却水温进行实时监控，过高预警提醒，防止设备因水温过高发生故障。', on: true },
+        { name: '离线设备', desc: '设备离线超过设定时长时提醒。', on: true },
+        { name: '长时间停机', desc: '设备长时间停机时提醒。', on: true },
+        { name: '长时间怠速', desc: '设备长时间怠速时提醒。', on: true }
+      ]
+    },
+    {
+      name: '燃油异常',
+      events: [
+        { name: '油耗异常', desc: '设备油耗高于设定阈值时提醒。', on: true },
+        { name: '燃油液位偏低', desc: '燃油液位低于设定阈值时提醒。', on: true }
+      ]
+    }
+  ];
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function categoryState(cat) {
+    var onCount = cat.events.filter(function (e) { return e.on; }).length;
+    if (onCount === 0) return { text: '已关闭', cls: 'is-off', switchCls: '' };
+    if (onCount === cat.events.length) return { text: '已开启', cls: 'is-on', switchCls: 'on' };
+    return { text: '部分开启', cls: 'is-mixed', switchCls: 'mixed' };
+  }
+
+  function renderSettings() {
+    var root = document.getElementById('settingsList');
+    root.innerHTML = CATEGORIES.map(function (cat, ci) {
+      var state = categoryState(cat);
+      var eventsHtml = cat.events.map(function (ev, ei) {
+        return '<div class="event-item">'
+          + '<div class="event-main">'
+          + '<span class="event-name">' + esc(ev.name) + '</span>'
+          + '<div class="switch' + (ev.on ? ' on' : '') + '" role="switch" aria-checked="' + (ev.on ? 'true' : 'false') + '" aria-label="' + esc(ev.name) + '开关" tabindex="0" onclick="toggleEvent(' + ci + ',' + ei + ',this)"></div>'
+          + '</div>'
+          + (ev.desc ? '<div class="event-desc">' + esc(ev.desc) + '</div>' : '')
+          + '<button class="param-link" type="button" onclick="toast(\'预警参数设置\')">预警参数设置</button>'
+          + '</div>';
+      }).join('');
+
+      return '<section class="category-card" data-cat="' + ci + '">'
+        + '<div class="category-head">'
+        + '<button type="button" class="category-toggle" onclick="toggleCategoryExpand(' + ci + ')" aria-expanded="true">'
+        + '<svg class="cat-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>'
+        + '<span class="category-name">' + esc(cat.name) + '</span>'
+        + '</button>'
+        + '<span class="category-switch">'
+        + '<span class="category-state ' + state.cls + '">' + state.text + '</span>'
+        + '<div class="switch small ' + state.switchCls + '" role="switch" aria-checked="' + (state.switchCls === 'on' ? 'true' : (state.switchCls === 'mixed' ? 'mixed' : 'false')) + '" aria-label="' + esc(cat.name) + '分类开关" tabindex="0" onclick="toggleCategory(' + ci + ',this)"></div>'
+        + '</span>'
+        + '</div>'
+        + '<div class="event-list">' + eventsHtml + '</div>'
+        + '</section>';
+    }).join('');
+  }
+
+  function setSwitch(el, on) {
+    el.classList.remove('on', 'mixed');
+    if (on) el.classList.add('on');
+    el.setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+
+  function updateCategory(ci) {
+    var cat = CATEGORIES[ci];
+    var state = categoryState(cat);
+    var card = document.querySelector('.category-card[data-cat="' + ci + '"]');
+    if (!card) return;
+    var sw = card.querySelector('.category-head .switch');
+    var txt = card.querySelector('.category-state');
+    sw.classList.remove('on', 'mixed');
+    if (state.switchCls) sw.classList.add(state.switchCls);
+    sw.setAttribute('aria-checked', state.switchCls === 'on' ? 'true' : (state.switchCls === 'mixed' ? 'mixed' : 'false'));
+    txt.className = 'category-state ' + state.cls;
+    txt.textContent = state.text;
+  }
+
+  function toggleCategoryExpand(ci) {
+    var card = document.querySelector('.category-card[data-cat="' + ci + '"]');
+    if (!card) return;
+    var toggle = card.querySelector('.category-toggle');
+    var collapsed = card.classList.toggle('collapsed');
+    toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  }
+
+  function toggleEvent(ci, ei, el) {
+    var on = !el.classList.contains('on');
+    setSwitch(el, on);
+    CATEGORIES[ci].events[ei].on = on;
+    updateCategory(ci);
+    toast(on ? '已开启' : '已关闭');
+  }
+
+  function toggleCategory(ci, el) {
+    var cat = CATEGORIES[ci];
+    var allOn = cat.events.every(function (e) { return e.on; });
+    var target = !allOn;
+    cat.events.forEach(function (e) { e.on = target; });
+    var card = el.closest('.category-card');
+    card.querySelectorAll('.event-list .switch').forEach(function (sw) {
+      setSwitch(sw, target);
+    });
+    updateCategory(ci);
+    toast(target ? '已开启该分类下全部预警' : '已关闭该分类下全部预警');
+  }
+
   function goBack() {
     if (document.referrer && window.history.length > 1) {
       window.history.back();
       return;
     }
     window.location.href = '设备预警.html';
-  }
-
-  function setSwitch(el, on) {
-    el.classList.toggle('on', on);
-    el.setAttribute('aria-checked', on ? 'true' : 'false');
-  }
-
-  function toggleSwitch(el) {
-    var on = !el.classList.contains('on');
-    setSwitch(el, on);
-    toast(on ? '已开启' : '已关闭');
   }
 
   function toast(msg) {
@@ -371,6 +520,7 @@
     t._tid = setTimeout(function () { t.classList.remove('show'); }, 1800);
   }
 
+  renderSettings();
 </script>
 </body>
 </html>
