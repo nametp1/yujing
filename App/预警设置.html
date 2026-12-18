@@ -407,6 +407,14 @@
         { name: '油耗异常', desc: '设备油耗高于设定阈值时提醒。', on: true },
         { name: '燃油液位偏低', desc: '燃油液位低于设定阈值时提醒。', on: true }
       ]
+    },
+    {
+      /* 需求7：故障码独立成大类 */
+      name: '故障码',
+      events: [
+        { name: '油水分离器故障（P197）', desc: '仅推送通知信息，不提供详情页与排故步骤。', on: true },
+        { name: '机油压力过低（P013）', desc: '仅推送通知信息，不提供详情页与排故步骤。', on: true }
+      ]
     }
   ];
 
@@ -417,10 +425,12 @@
   }
 
   function categoryState(cat) {
+    var total = cat.events.length;
     var onCount = cat.events.filter(function (e) { return e.on; }).length;
-    if (onCount === 0) return { text: '已关闭', cls: 'is-off', switchCls: '' };
-    if (onCount === cat.events.length) return { text: '已开启', cls: 'is-on', switchCls: 'on' };
-    return { text: '部分开启', cls: 'is-mixed', switchCls: 'mixed' };
+    var text = onCount + ' / ' + total;
+    if (onCount === 0) return { text: text, cls: 'is-off', switchCls: '' };
+    if (onCount === total) return { text: text, cls: 'is-on', switchCls: 'on' };
+    return { text: text, cls: 'is-mixed', switchCls: '' };
   }
 
   function renderSettings() {

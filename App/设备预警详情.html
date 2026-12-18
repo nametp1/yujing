@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>设备预警详情</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body {
+    width:100%; min-height:100vh; background:#dfe2e6;
+    font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color:#333333; -webkit-font-smoothing:antialiased;
+  }
+  .page-container {
+    width:100%; max-width:414px; margin:0 auto; background:#f2f6fb;
+    min-height:100vh; display:flex; flex-direction:column; overflow:hidden;
+  }
+
+  /* ===== 状态栏 / 导航栏 ===== */
+  .status-bar {
+    height:34px; background:#ffffff; display:flex; align-items:center;
+    justify-content:space-between; padding:0 16px; flex-shrink:0;
+  }
+  .sb-time { font-size:14px; font-weight:600; color:#111111; letter-spacing:.3px; }
+  .sb-right { display:flex; align-items:center; gap:5px; }
+  .sb-battery { width:22px; height:11px; border:1px solid #111111; border-radius:3px; position:relative; display:flex; align-items:center; padding:1.5px; }
+  .sb-battery::after { content:''; position:absolute; right:-3px; top:50%; transform:translateY(-50%); width:2px; height:4px; background:#111111; border-radius:0 1px 1px 0; }
+  .sb-battery i { display:block; width:72%; height:100%; background:#111111; border-radius:1px; }
+
+  .nav-bar {
+    background:#ffffff; display:flex; align-items:center; gap:4px;
+    padding:4px 16px 12px 6px; flex-shrink:0; border-bottom:1px solid #f0f2f5;
+  }
+  .nav-back { width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; margin-top:2px; }
+  .nav-back:active { opacity:.5; }
+  .nav-title { font-size:20px; font-weight:700; color:#111111; line-height:1.25; letter-spacing:.2px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .nav-share { width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; margin-top:2px; }
+  .nav-share:active { opacity:.5; }
+
+  /* ===== 内容 ===== */
+  .content { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 12px 32px; }
+
+  .card { background:#ffffff; border-radius:12px; padding:14px 16px; margin-bottom:12px; box-shadow:0 1px 4px rgba(20,35,55,.03); }
+  .card-title { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:700; color:#111111; padding-bottom:10px; border-bottom:1px solid #f2f3f5; }
+  .card-title .ico { width:20px; height:20px; border-radius:50%; background:#1890ff; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+  .row { display:flex; align-items:flex-start; gap:12px; padding:11px 0; border-bottom:1px solid #f4f5f7; font-size:14px; }
+  .row:last-child { border-bottom:0; }
+  .row .k { width:84px; flex-shrink:0; color:#9aa3af; }
+  .row .v { flex:1; min-width:0; color:#222222; word-break:break-word; line-height:1.5; }
+  .row .v .link { color:#1677ff; cursor:pointer; white-space:nowrap; margin-left:6px; }
+  .col-2 { flex:1; min-width:0; display:flex; gap:8px; }
+  .col-2 .k { width:64px; flex-shrink:0; color:#9aa3af; }
+  .col-2 .v { flex:1; min-width:0; color:#222; word-break:break-all; }
+
+  .state-badge { display:inline-block; border:1px solid #d8dde4; border-radius:4px; padding:1px 7px; font-size:12px; color:#8a94a2; }
+
+  .loc-box { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#f7f9fb; border-radius:8px; padding:10px 12px; margin-top:10px; font-size:13px; color:#222; line-height:1.5; }
+  .loc-nav { display:flex; flex-direction:column; align-items:center; gap:2px; color:#1677ff; font-size:11px; flex-shrink:0; cursor:pointer; }
+
+  .lv-j { display:inline-block; background:#ffd60a; color:#8a5a00; border-radius:10px; padding:0 10px; line-height:19px; font-size:12px; font-weight:700; }
+
+  /* ===== 故障发生信息 ===== */
+  .date-line { display:flex; align-items:center; gap:6px; margin-top:12px; }
+  .date-select {
+    border:0; background:transparent; font-family:inherit; font-size:21px; font-weight:700;
+    color:#111111; outline:none; appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:20px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 2px center;
+  }
+  .occur-count { margin-top:2px; font-size:13px; color:#8a94a2; }
+
+  .occ-list { margin-top:8px; }
+  .occ-item { border-bottom:1px solid #f4f5f7; }
+  .occ-item:last-child { border-bottom:0; }
+  .occ-head { display:flex; align-items:center; justify-content:space-between; padding:12px 0; cursor:pointer; }
+  .occ-head .time { font-size:16px; font-weight:600; color:#111111; }
+  .occ-head .tag { font-size:15px; color:#333333; margin-left:6px; }
+  .occ-head .chev { color:#aab1bb; font-size:14px; transition:transform .2s ease; }
+  .occ-item.open .occ-head .chev { transform:rotate(180deg); }
+  .occ-detail { display:none; padding:0 0 10px; }
+  .occ-item.open .occ-detail { display:block; }
+  .occ-detail .row { padding:8px 0; font-size:13px; border-bottom:1px solid #f6f7f9; }
+  .occ-detail .row .k { width:80px; }
+
+  /* ===== 分享面板（保留需求5） ===== */
+  .share-panel { position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:300; display:none; }
+  .share-panel.open { display:block; }
+  .share-sheet { position:absolute; left:0; right:0; bottom:0; background:#fff; border-radius:16px 16px 0 0; padding:20px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .share-title { font-size:16px; font-weight:700; text-align:center; margin-bottom:6px; }
+  .share-tip { font-size:12.5px; color:#9aa3af; text-align:center; line-height:1.6; margin-bottom:16px; }
+  .share-link-box { display:flex; align-items:center; gap:8px; background:#f4f5f7; border-radius:8px; padding:10px 12px; margin-bottom:14px; }
+  .share-link-box input { flex:1; min-width:0; border:0; background:transparent; font-size:13px; color:#555; font-family:inherit; outline:none; }
+  .share-copy { border:0; background:#e60012; color:#fff; font-size:13px; padding:8px 14px; border-radius:6px; font-family:inherit; cursor:pointer; white-space:nowrap; }
+  .share-actions { display:flex; gap:10px; }
+  .share-actions button { flex:1; height:42px; border-radius:8px; font-size:15px; font-family:inherit; cursor:pointer; }
+  .share-wa { border:0; background:#25d366; color:#fff; font-weight:600; }
+  .share-cancel { border:1px solid #e5e9ef; background:#fff; color:#666; }
+
+  .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%) translateY(12px); background:rgba(0,0,0,.78); color:#fff; font-size:13.5px; padding:9px 16px; border-radius:8px; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; z-index:400; max-width:80%; text-align:center; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="page-container">
+
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span class="sb-time">16:37</span>
+    <span class="sb-right">
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="#111111">
+        <rect x="0" y="7" width="2.6" height="4" rx="0.6"></rect>
+        <rect x="4" y="5" width="2.6" height="6" rx="0.6"></rect>
+        <rect x="8" y="2.5" width="2.6" height="8.5" rx="0.6"></rect>
+        <rect x="12" y="0" width="2.6" height="11" rx="0.6"></rect>
+      </svg>
+      <span style="font-size:11px;font-weight:600;color:#111111;">4G</span>
+      <span class="sb-battery"><i></i></span>
+    </span>
+  </div>
+
+  <!-- 导航栏 -->
+  <div class="nav-bar">
+    <div class="nav-back" onclick="goBack()" role="button" aria-label="返回">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </div>
+    <div class="nav-title">设备预警详情</div>
+    <div class="nav-share" onclick="openShare()" role="button" aria-label="分享">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+        <line x1="8.6" y1="10.5" x2="15.4" y2="6.5"></line><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line>
+      </svg>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- 整车基本信息 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="ico">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1-5h10l1 5M7 12V7h10v5"></path><circle cx="7.5" cy="17.5" r="1.5"></circle><circle cx="16.5" cy="17.5" r="1.5"></circle></svg>
+        </span>
+        整车基本信息
+      </div>
+      <div class="row"><span class="k">vin码</span><span class="v">LFCDHA6P9M1008782</span></div>
+      <div class="row"><span class="k">车牌号码</span><span class="v">XB316001</span></div>
+      <div class="row"><span class="k">整车编码</span><span class="v">21ZX1631008736 <span class="link" onclick="toast('已复制整车编码')">复制</span></span></div>
+      <div class="row"><span class="k">车型名称</span><span class="v">自卸车318-316（电动）</span></div>
+      <div class="row">
+        <span class="k">当前状态</span>
+        <span class="v"><span class="state-badge">离线</span></span>
+      </div>
+      <div class="loc-box">
+        <span>宁夏回族自治区固原市原州区开城镇</span>
+        <span class="loc-nav" onclick="toast('导航')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polygon points="15.5 8.5 13.2 13.2 8.5 15.5 10.8 10.8 15.5 8.5" fill="currentColor" stroke="none"></polygon></svg>
+          导航
+        </span>
+      </div>
+    </div>
+
+    <!-- 故障基本信息（由 URL 参数 evt / code 驱动） -->
+    <div class="card">
+      <div class="card-title">
+        <span class="ico" style="background:#fa8c16;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+        </span>
+        故障基本信息
+      </div>
+      <div class="row"><span class="k">故障代码</span><span class="v"><span id="faultCode">10004</span><span class="link" onclick="toast('查看故障码')">查看故障码 &gt;</span></span></div>
+      <div class="row"><span class="k">故障名称</span><span class="v" id="faultName">VCU与转向DCAC通讯故障</span></div>
+      <div class="row"><span class="k">故障位置</span><span class="v" id="faultPos">VCU通讯</span></div>
+      <div class="row"><span class="k">故障等级</span><span class="v"><span class="lv-j" id="faultLv">J</span></span></div>
+    </div>
+
+    <!-- 故障发生信息 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="ico" style="background:#1890ff;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+        </span>
+        <span id="occTitle">10004故障发生信息</span>
+      </div>
+      <div class="date-line">
+        <select class="date-select" id="occDate" onchange="toast('已切换发生日期')"></select>
+      </div>
+      <div class="occur-count">故障发生次数：<span id="occCount">12</span>次</div>
+      <div class="occ-list" id="occList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 分享面板（需求5：外部链接 24h 失效） -->
+<div class="share-panel" id="sharePanel" onclick="if(event.target.id==='sharePanel')closeShare()">
+  <div class="share-sheet">
+    <div class="share-title">分享预警详情</div>
+    <div class="share-tip">生成外部访问链接，外部用户点击后可查看该预警详情；链接自生成起 24 小时后失效，过期不可访问。</div>
+    <div class="share-link-box"><input id="shareLink" readonly value="https://mysany.com/share/alert/EV2026121701?token=8f3a9c" /><button class="share-copy" onclick="copyShare()">复制链接</button></div>
+    <div class="share-actions">
+      <button class="share-wa" onclick="toast('已唤起 WhatsApp 分享')">WhatsApp</button>
+      <button class="share-cancel" onclick="closeShare()">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* 演示数据：故障码字典 */
+  var FAULTS = {
+    '10004': { code:'10004', name:'VCU与转向DCAC通讯故障', pos:'VCU通讯', lv:'高风险', count:12, loc:'宁夏回族自治区固原市原州区开城镇二道沟' },
+    '10010': { code:'10010', name:'VCU与低压转向泵通讯故障双源转向', pos:'VCU通讯', lv:'中风险', count:34, loc:'宁夏回族自治区固原市原州区开城镇二道沟' },
+    '10323': { code:'10323', name:'DCAC与转向电机通讯故障', pos:'VCU通讯', lv:'低风险', count:31, loc:'宁夏回族自治区固原市原州区开城镇二道沟' }
+  };
+  var EVT_TO_CODE = {
+    '长时间怠速':'10004',
+    '高水温':'10010',
+    '主动安全报警':'10323',
+    '电子围栏报警':'10323',
+    '机油压力过低（P013）':'10004'
+  };
+  var OCC_TIMES = ['15:10:56','15:10:27','15:06:57','15:06:57','15:04:12','14:58:40'];
+
+  var params = new URLSearchParams(window.location.search);
+  var evtParam = params.get('evt');
+  var codeParam = params.get('code') || (evtParam && EVT_TO_CODE[evtParam]) || '10004';
+  var dayParam = params.get('day');
+  var lvParam = params.get('lv');
+  var fault = FAULTS[codeParam] || FAULTS['10004'];
+
+  function dateOf(day){
+    if (!day) return '2026-12-17';
+    if (/^\d{2}-\d{2}$/.test(day)) return '2026-' + day;
+    return day;
+  }
+  var occDate = dateOf(dayParam);
+
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+  function renderDetail(){
+    var name = evtParam || fault.name;
+    document.getElementById('faultCode').textContent = fault.code;
+    document.getElementById('faultName').textContent = name;
+    document.getElementById('faultPos').textContent = fault.pos;
+    document.getElementById('faultLv').textContent = lvParam || fault.lv;
+    document.getElementById('occTitle').textContent = fault.code + '故障发生信息';
+    document.getElementById('occCount').textContent = fault.count;
+
+    var sel = document.getElementById('occDate');
+    sel.innerHTML = [occDate, '2026-12-16', '2026-12-15'].filter(function(v,i,arr){ return arr.indexOf(v)===i; })
+      .map(function(d){ return '<option value="'+esc(d)+'">'+esc(d)+'</option>'; }).join('');
+
+    document.getElementById('occList').innerHTML = OCC_TIMES.map(function(t, idx){
+      var isFirst = idx === 0;
+      return '<div class="occ-item'+(isFirst?' open':'')+'">'
+        + '<div class="occ-head" onclick="this.parentNode.classList.toggle(\'open\')">'
+        +   '<div><span class="time">'+t+'</span><span class="tag">'+(isFirst?'最近一次':'')+'</span></div>'
+        +   '<span class="chev">⌄</span>'
+        + '</div>'
+        + '<div class="occ-detail">'
+        +   '<div class="row"><span class="k">发生时间</span><span class="v">'+esc(occDate+' '+t)+'</span></div>'
+        +   '<div class="row"><span class="k">发生位置</span><span class="v">'+esc(fault.loc)+'</span></div>'
+        +   '<div class="row"><span class="k">持续时长</span><span class="v">0S</span></div>'
+        + '</div>'
+        + '</div>';
+    }).join('');
+
+    document.title = name + ' - 设备预警详情';
+  }
+  renderDetail();
+
+  function goBack(){
+    if (document.referrer && window.history.length > 1){ window.history.back(); return; }
+    window.location.href = '设备预警.html';
+  }
+
+  function openShare(){ document.getElementById('sharePanel').classList.add('open'); }
+  function closeShare(){ document.getElementById('sharePanel').classList.remove('open'); }
+  function copyShare(){
+    var input = document.getElementById('shareLink');
+    try { input.select(); document.execCommand('copy'); } catch (e) {}
+    toast('链接已复制，24 小时后失效');
+  }
+  function toast(msg){
+    var t = document.getElementById('toast');
+    if (!t) { t = document.createElement('div'); t.className = 'toast'; t.id = 'toast'; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tid); t._tid = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }
+</script>
+</body>
+</html>

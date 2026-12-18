@@ -201,56 +201,6 @@
 
   .filter-chip svg { flex-shrink: 0; }
 
-  .level-chip {
-    position: relative;
-    overflow: visible;
-  }
-
-  .level-menu {
-    display: none;
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    min-width: 128px;
-    padding: 6px;
-    background: #ffffff;
-    border: 1px solid #eceef1;
-    border-radius: 10px;
-    box-shadow: 0 8px 24px rgba(20, 35, 55, 0.12);
-    z-index: 30;
-  }
-
-  .level-menu.open {
-    display: block;
-  }
-
-  .level-option {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    padding: 10px 12px;
-    font-family: inherit;
-    font-size: 14px;
-    color: #333333;
-    text-align: left;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .level-option:hover,
-  .level-option:active {
-    background: #f5f6f8;
-  }
-
-  .level-option.active {
-    background: #fff1f2;
-    color: #e60012;
-    font-weight: 600;
-  }
-
   /* ===== 预警卡片 ===== */
   .warn-list {
     padding: 12px 16px 0;
@@ -263,18 +213,6 @@
     background: #ffffff;
     border-radius: 10px;
     padding: 16px;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.15s ease;
-  }
-
-  .warn-card:active {
-    background: #fafafa;
-    transform: scale(0.995);
-  }
-
-  .warn-card:focus-visible {
-    outline: 2px solid #e60012;
-    outline-offset: 2px;
   }
 
   .warn-dev {
@@ -404,6 +342,52 @@
     opacity: 1;
     transform: translateX(-50%) translateY(0);
   }
+
+  /* ===== 筛选行可横向滚动 ===== */
+  .filter-row{overflow-x:auto}
+  .filter-row::-webkit-scrollbar{display:none}
+  /* ===== 两级合并列表（需求3） ===== */
+  .cat-head{padding:12px 16px 4px;font-size:13px;color:#8c8c8c;font-weight:600}
+  .merge-card{background:#ffffff;border-radius:10px;position:relative;overflow:hidden}
+  .merge-top{display:flex;align-items:center;gap:8px}
+  .merge-evt{font-size:16px;font-weight:600;color:#111;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .merge-cnt{font-size:12px;font-weight:600;white-space:nowrap;padding:2px 8px;border-radius:10px;line-height:1.4}
+  .merge-meta{margin-top:8px;font-size:13px;color:#9aa3af;line-height:1.5}
+  .merge-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:#b0b4ba}
+  .merge-more{color:#c1c6cd;text-decoration:none;cursor:pointer}
+  /* 左滑露出的操作层（需求6） */
+  .swipe-actions{position:absolute;top:0;right:0;height:100%;display:flex;align-items:stretch}
+  .swipe-btn{border:0;width:76px;color:#fff;font-size:13px;font-family:inherit;cursor:pointer}
+  .swipe-btn.once{background:#fa8c16}
+  .swipe-btn.forever{background:#e60012}
+  .merge-front{position:relative;background:#fff;transition:transform .22s ease;z-index:1;padding:14px 16px}
+  /* 下拉筛选：日期 / 通知类型 / 预警等级 */
+  .filter-row{gap:8px;padding:10px 16px 12px}
+  .filter-drop{position:relative;display:inline-flex;align-items:center;flex-shrink:0}
+  .filter-drop select{height:32px;padding:0 30px 0 14px;border:0;border-radius:16px;background:#f5f6f8;font-size:14px;color:#333;font-family:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;outline:none}
+  .filter-drop select.active{background:#fdeeee;color:#e60012}
+  .filter-drop svg{position:absolute;right:10px;pointer-events:none}
+  /* ===== 视图切换：预警列表 / 设备 ===== */
+  .view-tabs{display:flex;gap:6px;padding:8px 16px 10px;background:#ffffff;border-bottom:1px solid #f0f1f3}
+  .view-tab{flex:1;height:34px;border:0;border-radius:8px;background:#f5f6f8;font-size:14px;color:#555;font-family:inherit;cursor:pointer}
+  .view-tab.active{background:#fdeeee;color:#e60012;font-weight:600}
+  /* 设备列表 */
+  .device-card{background:#ffffff;border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+  .device-card:active{background:#fafafa}
+  .device-id{font-size:15px;font-weight:600;color:#111111;word-break:break-all}
+  .device-meta{margin-top:4px;font-size:12px;color:#9aa3af}
+  .device-right{display:flex;align-items:center;flex-shrink:0;margin-left:10px}
+  .device-cnt{font-size:13px;color:#e60012;font-weight:600;white-space:nowrap}
+  .device-caret{color:#c1c6cd;margin-left:6px;font-size:18px;line-height:1}
+  /* 设备时间日志面板 */
+  .log-panel{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:none}
+  .log-panel.open{display:block}
+  .log-sheet{position:absolute;left:0;right:0;bottom:0;max-height:78%;background:#fff;border-radius:16px 16px 0 0;display:flex;flex-direction:column}
+  .log-sheet-head{padding:16px;border-bottom:1px solid #f0f1f3;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .log-sheet-body{padding:8px 16px 20px;overflow-y:auto}
+  .log-item{padding:12px 0;border-bottom:1px solid #f2f3f5}
+  .log-item .l-dev{font-size:15px;font-weight:600;color:#111}
+  .log-item .l-time{font-size:12px;color:#9aa3af;margin-top:4px}
 </style>
 </head>
 <body>
@@ -426,13 +410,13 @@
 
   <!-- 导航栏 -->
   <div class="nav-bar">
-    <div class="nav-back" onclick="toast('返回上一页')">
+    <div class="nav-back" onclick="goBack()">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="15 18 9 12 15 6"></polyline>
       </svg>
     </div>
     <div class="nav-title">设备预警</div>
-    <div class="nav-setting" onclick="window.location.href='预警设置.html'" role="button" tabindex="0" aria-label="预警设置">
+    <div class="nav-setting" onclick="window.location.href='预警设置.html'">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -447,42 +431,46 @@
         <circle cx="11" cy="11" r="7"></circle>
         <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
       </svg>
-      <input id="kw" placeholder="请输入设备昵称或编号" oninput="renderList()"/>
+      <input id="kw" placeholder="请输入设备昵称 / 编号 / 故障名称" oninput="renderList()"/>
     </div>
   </div>
 
-  <!-- 筛选 -->
+  <!-- 筛选：日期 / 通知类型 / 预警等级（下拉，默认今日 / 全部类型 / 全部等级） -->
   <div class="filter-row">
-    <div class="filter-chip" onclick="toast('选择日期范围')">
-      <span>11-12 至 11-18</span>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>
+    <div class="filter-drop">
+      <select id="daySelect" autocomplete="off" onchange="onDayChange(this)"></select>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
     </div>
-    <div class="filter-chip" onclick="toast('选择预警类型')">
-      <span>全部</span>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>
+    <div class="filter-drop">
+      <select id="typeSelect" autocomplete="off" onchange="onTypeChange(this)"></select>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
     </div>
-    <div class="filter-chip level-chip" id="levelChip" onclick="toggleLevelMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleLevelMenu(event);}" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-label="预警等级筛选">
-      <span id="levelLabel">全部等级</span>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>
-      <div class="level-menu" id="levelMenu">
-        <button type="button" class="level-option active" data-value="" onclick="selectLevel(event,'')">全部等级</button>
-        <button type="button" class="level-option" data-value="高风险" onclick="selectLevel(event,'高风险')">高风险</button>
-        <button type="button" class="level-option" data-value="中风险" onclick="selectLevel(event,'中风险')">中风险</button>
-        <button type="button" class="level-option" data-value="低风险" onclick="selectLevel(event,'低风险')">低风险</button>
-        <button type="button" class="level-option" data-value="提示" onclick="selectLevel(event,'提示')">提示</button>
-      </div>
+    <div class="filter-drop">
+      <select id="levelSelect" autocomplete="off" onchange="onLevelChange(this)"></select>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
     </div>
   </div>
 
-  <!-- 列表 -->
+  <!-- 视图切换：预警列表 / 设备 -->
+  <div class="view-tabs">
+    <button type="button" class="view-tab active" id="tabList" onclick="switchView('list')">预警列表</button>
+    <button type="button" class="view-tab" id="tabDevice" onclick="switchView('device')">设备</button>
+  </div>
+
+  <!-- 两级合并列表（需求3）/ 设备列表 -->
   <div class="content">
     <div class="warn-list" id="list"></div>
+  </div>
+
+  <!-- 设备时间日志面板（需求3 下钻） -->
+  <div class="log-panel" id="logPanel" onclick="if(event.target.id==='logPanel')closeLogs()">
+    <div class="log-sheet">
+      <div class="log-sheet-head">
+        <div><div style="font-size:16px;font-weight:700" id="logTitle">发生时间日志</div><div style="font-size:12px;color:#9aa3af;margin-top:2px" id="logSub"></div></div>
+        <button onclick="closeLogs()" style="border:0;background:none;font-size:22px;color:#888;cursor:pointer">×</button>
+      </div>
+      <div class="log-sheet-body" id="logBody"></div>
+    </div>
   </div>
 
   <div class="tab-bar">
@@ -494,11 +482,11 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.3 7 12 12 20.7 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line></svg>
       资产
     </div>
-    <div class="tab-item active" onclick="toast('审核')">
+    <div class="tab-item" onclick="toast('审核')">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
       审核
     </div>
-    <div class="tab-item" onclick="toast('我的')">
+    <div class="tab-item active" onclick="toast('我的')">
       <span class="tab-dot"></span>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
       我的
@@ -509,106 +497,343 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  var DATA = [
-    { dev: 'HSZX2431003332', tag: '长时间怠速', level: '中风险', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:23:12' },
-    { dev: 'HSZX2431003462', tag: '长时间怠速', level: '中风险', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:22:36' },
-    { dev: 'HRZX2431014230', tag: '长时间怠速', level: '低风险', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:22:16' },
-    { dev: 'HRZX2431014148', tag: '长时间怠速', level: '低风险', desc: '设备怠速时间已超过10分钟，怠速时间较长，请关注。', time: '2026-11-18 11:21:58' }
+  /* 需求1：近7天按日，默认今日（最左） */
+  var DAYS = ['11-18','11-17','11-16','11-15','11-14','11-13','11-12'];
+  var DAY_LABELS = ['今日 11-18','11-17','11-16','11-15','11-14','11-13','11-12'];
+  var curDayIdx = 0;
+
+  /* 需求8：等级筛选；需求3：通知类型筛选 */
+  var LEVELS = ['全部','高风险','中风险','低风险','提示'];
+  var curLevel = '全部';
+  var curType = '全部';
+
+  /* 需求6：永久忽略的「账号 × 通知类型」 */
+  var IGNORED = {};
+
+  /* 需求3：两级合并数据 通知类型 → 预警事件 → 设备时间日志 */
+  var MERGED = [
+    { cat:'设备异常', evt:'长时间怠速', lv:'中风险', desc:'设备怠速时间已超过10分钟，怠速时间较长，请关注。', logs:[
+      {dev:'HSZX2431003332', t:'11-18 11:23:12'},
+      {dev:'HSZX2431003462', t:'11-18 11:22:36'},
+      {dev:'HRZX2431014230', t:'11-17 11:22:16'},
+      {dev:'HSZX2431003332', t:'11-16 09:15:20'},
+      {dev:'HSZX2431003332', t:'11-14 14:20:00'}
+    ]},
+    { cat:'设备异常', evt:'高水温', lv:'高风险', desc:'冷却水温过高，请及时检查冷却系统。', logs:[
+      {dev:'HSZX2431003332', t:'11-18 09:12:40'},
+      {dev:'HRZX2431014148', t:'11-17 10:05:12'},
+      {dev:'HSZX2431003462', t:'11-15 16:30:00'}
+    ]},
+    { cat:'作业安全', evt:'主动安全报警', lv:'高风险', desc:'主动安全系统触发报警，请及时确认。', logs:[
+      {dev:'HRZX2431014148', t:'11-18 08:45:09'},
+      {dev:'HSZX2431003462', t:'11-17 16:30:00'},
+      {dev:'HRZX2431014230', t:'11-13 10:20:00'}
+    ]},
+    { cat:'位置预警', evt:'电子围栏报警', lv:'中风险', desc:'设备进出电子围栏区域，请核实作业安排。', logs:[
+      {dev:'HSZX2431003462', t:'11-17 18:05:30'},
+      {dev:'HRZX2431014230', t:'11-16 08:20:10'}
+    ]},
+    { cat:'故障码', evt:'机油压力过低（P013）', lv:'高风险', desc:'故障码预警仅推送通知信息，不提供详情页。', logs:[
+      {dev:'SY005NCD13058', t:'11-18 07:42:10'},
+      {dev:'SY005NCD13058', t:'11-16 09:00:00'}
+    ]}
   ];
 
-  function lvCls(lv) {
-    return { '高风险': 'lv-high', '中风险': 'lv-medium', '低风险': 'lv-low', '提示': 'lv-info' }[lv] || 'lv-hint';
+  function lvCls(lv){ return { '高风险':'lv-high','中风险':'lv-medium','低风险':'lv-low','提示':'lv-info' }[lv] || 'lv-hint'; }
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function dayKey(){ return DAYS[curDayIdx]; }
+
+  function buildFilters(){
+    var daySel = document.getElementById('daySelect');
+    daySel.innerHTML = DAY_LABELS.map(function(d, i){
+      return '<option value="'+DAYS[i]+'"'+(i===curDayIdx?' selected':'')+'>'+d+'</option>';
+    }).join('');
+    daySel.value = DAYS[curDayIdx];
+    daySel.selectedIndex = curDayIdx;
+    var cats = categories();
+    var typeSel = document.getElementById('typeSelect');
+    typeSel.innerHTML = '<option value="全部">全部类型</option>' + cats.map(function(c){
+      return '<option value="'+esc(c)+'">'+esc(c)+'</option>';
+    }).join('');
+    var levelSel = document.getElementById('levelSelect');
+    levelSel.innerHTML = LEVELS.map(function(v){
+      return '<option value="'+esc(v)+'">'+(v==='全部' ? '全部等级' : esc(v))+'</option>';
+    }).join('');
+    typeSel.value = curType;
+    levelSel.value = curLevel;
+    syncFilterActive();
+  }
+  function syncFilterActive(){
+    var t = document.getElementById('typeSelect'), l = document.getElementById('levelSelect');
+    if (t) t.classList.toggle('active', t.value !== '全部');
+    if (l) l.classList.toggle('active', l.value !== '全部');
+  }
+  function onDayChange(sel){
+    var i = DAYS.indexOf(sel.value);
+    if (i < 0) i = 0;
+    curDayIdx = i;
+    renderList();
+  }
+  function onTypeChange(sel){ curType = sel.value; syncFilterActive(); renderList(); }
+  function onLevelChange(sel){ curLevel = sel.value; syncFilterActive(); renderList(); }
+
+  function categories(){
+    var list=[];
+    MERGED.forEach(function(x){ if(list.indexOf(x.cat)<0) list.push(x.cat); });
+    return list;
   }
 
-  function esc(v) {
-    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
+  function matchEvent(x, kw){
+    if(!kw) return { hit:true, logs:x.logs };
+    var field = [x.cat,x.evt,x.desc,x.lv].join(' ').toLowerCase();
+    if(field.indexOf(kw) > -1) return { hit:true, logs:x.logs };
+    var devLogs = x.logs.filter(function(l){ return l.dev.toLowerCase().indexOf(kw) > -1; });
+    return { hit: devLogs.length>0, logs: devLogs };
   }
 
-  var currentLevel = '';
-
-  function toggleLevelMenu(e) {
-    if (e) e.stopPropagation();
-    var menu = document.getElementById('levelMenu');
-    var chip = document.getElementById('levelChip');
-    var open = menu.classList.toggle('open');
-    chip.setAttribute('aria-expanded', open ? 'true' : 'false');
+  function filteredEvents(){
+    var kw = (document.getElementById('kw').value || '').trim().toLowerCase();
+    var day = dayKey();
+    return MERGED.filter(function(x){
+      return !IGNORED[x.cat] && (curType==='全部' || x.cat===curType) && (curLevel==='全部' || x.lv===curLevel);
+    }).map(function(x){
+      var m = matchEvent(x, kw);
+      if(!m.hit) return null;
+      var dayLogs = m.logs.filter(function(l){ return l.t.indexOf(day + ' ') === 0; });
+      return { cat:x.cat, evt:x.evt, lv:x.lv, desc:x.desc, weekCount:m.logs.length, logs:dayLogs };
+    }).filter(function(x){ return x && x.logs.length > 0; });
   }
 
-  function selectLevel(e, value) {
-    if (e) e.stopPropagation();
-    currentLevel = value;
-    document.getElementById('levelLabel').textContent = value || '全部等级';
-    document.querySelectorAll('#levelMenu .level-option').forEach(function (btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-value') === value);
-    });
-    document.getElementById('levelMenu').classList.remove('open');
-    document.getElementById('levelChip').setAttribute('aria-expanded', 'false');
+  var curView = 'list';
+  function switchView(view){
+    curView = view;
+    document.getElementById('tabList').classList.toggle('active', view === 'list');
+    document.getElementById('tabDevice').classList.toggle('active', view === 'device');
     renderList();
   }
 
-  document.addEventListener('click', function (e) {
-    var menu = document.getElementById('levelMenu');
-    if (!menu || e.target.closest('.level-chip')) return;
-    menu.classList.remove('open');
-    document.getElementById('levelChip').setAttribute('aria-expanded', 'false');
-  });
-
-  function renderList() {
-    var kw = (document.getElementById('kw').value || '').trim().toLowerCase();
-    var level = currentLevel;
-    var rows = DATA.filter(function (d) {
-      return (!level || d.level === level)
-        && (!kw || d.dev.toLowerCase().indexOf(kw) > -1 || d.desc.toLowerCase().indexOf(kw) > -1);
+  var openFront = null;
+  function renderList(){
+    if (curView === 'device'){ renderDeviceList(); return; }
+    var items = filteredEvents();
+    var LV_WEIGHT = { '高风险':0, '中风险':1, '低风险':2, '提示':3 };
+    items.sort(function(a, b){
+      var wa = LV_WEIGHT[a.lv] == null ? 9 : LV_WEIGHT[a.lv];
+      var wb = LV_WEIGHT[b.lv] == null ? 9 : LV_WEIGHT[b.lv];
+      return wa - wb;
     });
-
     var box = document.getElementById('list');
-    if (!rows.length) {
-      box.innerHTML = '<div class="empty">没有匹配的设备预警</div>';
+    if(!items.length){
+      var label = curDayIdx===0 ? '今日' : DAYS[curDayIdx];
+      box.innerHTML = '<div class="empty">'+label+'暂无匹配的预警消息</div>';
       return;
     }
+    var order = [];
+    items.forEach(function(x){ if(order.indexOf(x.cat)<0) order.push(x.cat); });
+    var html = '';
+    order.forEach(function(cat){
+      var evs = items.filter(function(x){ return x.cat===cat; });
+      html += '<div class="cat-head">'+esc(cat)+'</div>';
+      evs.forEach(function(x){
+        var sorted = x.logs.slice().sort(function(a,b){ return a.t.localeCompare(b.t); });
+        var last = sorted[sorted.length-1].t.slice(0,11);
+        var linkHtml = x.cat === '故障码'
+          ? '<span class="merge-more" onclick="event.stopPropagation();toast(\'故障码类预警不提供详情页\')">查看详情 ›</span>'
+          : '<a class="merge-more" href="设备预警详情.html?evt='+encodeURIComponent(x.evt)+'&lv='+encodeURIComponent(x.lv)+'&day='+encodeURIComponent(dayKey())+'" onclick="event.stopPropagation()">查看详情 ›</a>';
+        html += '<div class="merge-card">'
+          + '<div class="swipe-actions">'
+          +   '<button type="button" class="swipe-btn once" onclick="ignoreOnce(\''+esc(x.evt)+'\')">忽略本次</button>'
+          +   '<button type="button" class="swipe-btn forever" onclick="ignoreForever(\''+esc(x.cat)+'\')">忽略全部</button>'
+          + '</div>'
+          + '<div class="merge-front" data-evt="'+esc(x.evt)+'">'
+          +   '<div class="merge-top">'
+          +     '<span class="merge-evt">'+esc(x.evt)+'</span>'
+          +     '<span class="lv-tag '+lvCls(x.lv)+'">'+esc(x.lv)+'</span>'
+          +     '<span class="merge-cnt '+lvCls(x.lv)+'">'+x.logs.length+' 条</span>'
+          +   '</div>'
+          +   '<div class="merge-meta">'+esc(x.desc)+'</div>'
+          +   '<div class="merge-foot"><span>近7天 '+x.weekCount+' 条 · 最近 '+last+'</span>'+linkHtml+'</div>'
+          + '</div>'
+          + '</div>';
+      });
+    });
+    box.innerHTML = html;
+    openFront = null;
+    bindSwipe();
+  }
 
-    box.innerHTML = rows.map(function (d) {
-      return '<div class="warn-card" data-dev="' + esc(d.dev) + '" role="button" tabindex="0" aria-label="查看设备 ' + esc(d.dev) + ' 的预警详情">'
-        + '<div class="warn-dev">' + esc(d.dev) + '</div>'
-        + '<div class="warn-tags">'
-        + '<span class="warn-tag">' + esc(d.tag) + '</span>'
-        + '<span class="lv-tag ' + lvCls(d.level) + '">' + esc(d.level) + '</span>'
-        + '</div>'
-        + '<div class="warn-desc">' + esc(d.desc) + '</div>'
-        + '<div class="warn-time">' + esc(d.time) + '</div>'
+  /* 设备维度：按设备聚合，点单条设备查看该设备的预警记录 */
+  function deviceWarningMap(){
+    var map = {};
+    filteredEvents().forEach(function(x){
+      x.logs.forEach(function(l){
+        if(!map[l.dev]) map[l.dev] = { dev:l.dev, count:0, events:{}, latest:'' };
+        var d = map[l.dev];
+        d.count++;
+        d.events[x.evt] = true;
+        if(!d.latest || l.t > d.latest) d.latest = l.t;
+      });
+    });
+    return map;
+  }
+
+  function renderDeviceList(){
+    var box = document.getElementById('list');
+    var map = deviceWarningMap();
+    var devs = Object.keys(map).map(function(k){ return map[k]; });
+    devs.sort(function(a,b){ return b.count - a.count || a.dev.localeCompare(b.dev); });
+    if(!devs.length){
+      var label = curDayIdx===0 ? '今日' : DAYS[curDayIdx];
+      box.innerHTML = '<div class="empty">'+label+'暂无预警设备</div>';
+      return;
+    }
+    box.innerHTML = devs.map(function(d){
+      var evtCount = Object.keys(d.events).length;
+      return '<div class="device-card" onclick="goDeviceDetail(\''+esc(d.dev)+'\')">'
+        + '<div><div class="device-id">'+esc(d.dev)+'</div>'
+        + '<div class="device-meta">'+evtCount+' 类预警'+(d.latest ? ' · 最近 '+esc(d.latest) : '')+'</div></div>'
+        + '<div class="device-right"><span class="device-cnt">'+d.count+' 条预警</span><span class="device-caret">›</span></div>'
         + '</div>';
     }).join('');
   }
 
-  function openDetail(dev) {
-    window.location.href = '预警详情.html?dev=' + encodeURIComponent(dev);
+  function goDeviceDetail(dev){
+    window.location.href = '整车故障查询.html?dev=' + encodeURIComponent(dev) + '&day=' + encodeURIComponent(dayKey());
   }
 
-  document.getElementById('list').addEventListener('click', function (e) {
-    var card = e.target && e.target.closest ? e.target.closest('.warn-card') : null;
-    if (card && card.dataset.dev) openDetail(card.dataset.dev);
-  });
+  function openDevice(dev){
+    var rows = [];
+    filteredEvents().forEach(function(x){
+      x.logs.forEach(function(l){
+        if(l.dev === dev) rows.push({ evt:x.evt, lv:x.lv, cat:x.cat, t:l.t });
+      });
+    });
+    rows.sort(function(a,b){ return b.t.localeCompare(a.t); });
+    document.getElementById('logTitle').textContent = dev + ' · 预警记录';
+    document.getElementById('logSub').textContent = DAY_LABELS[curDayIdx] + ' · 共 ' + rows.length + ' 条预警';
+    document.getElementById('logBody').innerHTML = rows.map(function(r){
+      return '<div class="log-item">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
+        +   '<span class="l-dev">'+esc(r.evt)+'</span>'
+        +   '<span class="lv-tag '+lvCls(r.lv)+'" style="margin-left:0">'+esc(r.lv)+'</span>'
+        + '</div>'
+        + '<div class="l-time">'+esc(r.t)+' · '+esc(r.cat)+'</div>'
+        + '</div>';
+    }).join('') || '<div class="empty">暂无预警记录</div>';
+    document.getElementById('logPanel').classList.add('open');
+  }
 
-  document.getElementById('list').addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    var card = e.target && e.target.closest ? e.target.closest('.warn-card') : null;
-    if (card && card.dataset.dev) {
-      e.preventDefault();
-      openDetail(card.dataset.dev);
+  /* 需求6：左滑手势（位移达阈值才算滑动，防误触/不跳页） */
+  function closeSwipe(front){
+    if(!front) return;
+    front.classList.remove('swiped');
+    front.style.transform = 'translateX(0)';
+    if(openFront===front) openFront = null;
+  }
+  function openSwipe(front){
+    if(openFront && openFront!==front) closeSwipe(openFront);
+    front.classList.add('swiped');
+    front.style.transform = 'translateX(-152px)';
+    openFront = front;
+  }
+  function bindSwipe(){
+    document.querySelectorAll('.merge-front').forEach(function(front){
+      var x0=0,y0=0,dx=0,dragging=false,moved=false;
+      front.addEventListener('touchstart',function(e){
+        if(openFront && openFront!==front) closeSwipe(openFront);
+        x0=e.touches[0].clientX; y0=e.touches[0].clientY; dx=0; dragging=true; moved=false;
+        front.style.transition='none';
+      },{passive:true});
+      front.addEventListener('touchmove',function(e){
+        if(!dragging) return;
+        var cx=e.touches[0].clientX-x0, cy=e.touches[0].clientY-y0;
+        if(Math.abs(cx)>Math.abs(cy) && cx<0){
+          dx=Math.max(-152,Math.min(0,cx)); moved=true;
+          front.style.transform='translateX('+dx+'px)';
+          if(e.cancelable) e.preventDefault();
+        }
+      },{passive:false});
+      front.addEventListener('touchend',function(){
+        if(!dragging) return;
+        dragging=false; front.style.transition='transform .22s ease';
+        if(moved && dx < -50) openSwipe(front);
+        else if(moved) closeSwipe(front);
+        if(moved){ front._moved=true; setTimeout(function(){ front._moved=false; }, 80); }
+      });
+      /* 桌面浏览器也支持鼠标左滑 */
+      front.addEventListener('mousedown',function(e){
+        if(e.button !== 0) return;
+        if(openFront && openFront!==front) closeSwipe(openFront);
+        x0=e.clientX; y0=e.clientY; dx=0; dragging=true; moved=false;
+        front.style.transition='none';
+        var mm=function(ev){
+          if(!dragging) return;
+          var cx=ev.clientX-x0, cy=ev.clientY-y0;
+          if(Math.abs(cx)>Math.abs(cy) && cx<0){
+            dx=Math.max(-152,Math.min(0,cx)); moved=true;
+            front.style.transform='translateX('+dx+'px)';
+            ev.preventDefault();
+          }
+        };
+        var mu=function(){
+          document.removeEventListener('mousemove',mm);
+          document.removeEventListener('mouseup',mu);
+          if(!dragging) return;
+          dragging=false; front.style.transition='transform .22s ease';
+          if(moved && dx < -50) openSwipe(front);
+          else if(moved) closeSwipe(front);
+          if(moved){ front._moved=true; setTimeout(function(){ front._moved=false; }, 80); }
+        };
+        document.addEventListener('mousemove',mm);
+        document.addEventListener('mouseup',mu);
+      });
+      front.addEventListener('click',function(){
+        if(front._moved) return;
+        if(front.classList.contains('swiped')){ closeSwipe(front); return; }
+        goDetail(front.getAttribute('data-evt'));
+      });
+    });
+  }
+
+  function findEvt(evt){ return MERGED.filter(function(x){ return x.evt===evt; })[0]; }
+  function ignoreOnce(evt){
+    var x = findEvt(evt); if(!x) return;
+    var day = dayKey();
+    var cands = x.logs.filter(function(l){ return l.t.indexOf(day+' ')===0; }).sort(function(a,b){ return b.t.localeCompare(a.t); });
+    if(!cands.length){ toast('当日暂无可忽略记录'); return; }
+    x.logs.splice(x.logs.indexOf(cands[0]),1);
+    toast('已忽略 1 条预警');
+    renderList();
+  }
+  function ignoreForever(cat){
+    IGNORED[cat] = true;
+    toast('已忽略全部「'+cat+'」，不再接收此类通知');
+    renderList();
+  }
+
+  /* 需求3：进入预警事件详情页（设备时间日志在详情页展示） */
+  function goDetail(evt){
+    var x = findEvt(evt);
+    if (x && x.cat === '故障码'){
+      toast('故障码类预警不提供详情页');
+      return;
     }
-  });
+    window.location.href = '设备预警详情.html?evt=' + encodeURIComponent(evt) + '&lv=' + encodeURIComponent(x.lv) + '&day=' + encodeURIComponent(dayKey());
+  }
+  function closeLogs(){ document.getElementById('logPanel').classList.remove('open'); }
 
-  function toast(msg) {
-    var t = document.getElementById('toast');
-    if (!t) return;
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._tid);
-    t._tid = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  function goBack(){
+    if(document.referrer && window.history.length > 1){ window.history.back(); return; }
+    toast('返回上一页');
   }
 
+  function toast(msg){
+    var t=document.getElementById('toast'); if(!t)return;
+    t.textContent=msg; t.classList.add('show');
+    clearTimeout(t._tid); t._tid=setTimeout(function(){t.classList.remove('show');},1800);
+  }
+
+  buildFilters();
   renderList();
 </script>
 </body>

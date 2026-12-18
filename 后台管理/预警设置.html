@@ -364,7 +364,7 @@
             <select id="evTh" onchange="toggleThsField()"><option value="1">是</option><option value="0">否</option></select>
           </div>
           <div class="field full" id="thsField" style="display:none"><label>阈值配置</label><input id="evThs" placeholder="多条用逗号分隔，如 70,75,80"/></div>
-          <div class="field"><label>物模型 ID</label><input id="evThing" placeholder="如 WL-CoolantTemp；为空默认所有设备生效"/></div>
+          <div class="field"><label>物模型 ID</label><input id="evThing" placeholder="如 WL-CoolantTemp"/></div>
           <div class="field full"><label>预警说明</label><input id="evDesc" placeholder="选择事件名称后自动带出" readonly style="background:#f7f8fa;color:#657080"/></div>
         </div>
       </div>
@@ -410,27 +410,28 @@
 
   <script>
   var DEFAULT_CATS = [
-    {name:'驾驶安全',key:'driving_safety',desc:'驾驶行为及驾驶安全风险'},
-    {name:'位置预警',key:'location_warning',desc:'设备位置及电子围栏异常'},
-    {name:'作业安全',key:'work_safety',desc:'作业过程中的安全风险'},
     {name:'设备异常',key:'device_abnormal',desc:'设备运行参数异常或故障'},
-    {name:'燃油异常',key:'fuel_abnormal',desc:'燃油消耗及液位异常'}
+    {name:'作业安全',key:'work_safety',desc:'作业过程中的安全风险'},
+    {name:'位置',key:'location',desc:'设备位置及电子围栏异常'},
+    {name:'燃油',key:'fuel',desc:'燃油消耗及液位异常'},
+    {name:'保养',key:'maintenance',desc:'设备保养提醒'},
+    {name:'提示',key:'notice',desc:'一般状态提示'}
   ];
   var DEFAULT_EVENTS = [
-    {cat:'驾驶安全',name:'超速',key:'overspeed',level:'高风险',on:1,audit:1,proc:1,th:1,thing:'WL-Speed',desc:'行驶速度超过安全上限'},
-    {cat:'驾驶安全',name:'疲劳驾驶',key:'fatigue_driving',level:'中风险',on:1,audit:1,proc:0,th:0,thing:'WL-Fatigue',desc:'连续驾驶时长超过安全上限'},
-    {cat:'位置预警',name:'电子围栏报警',key:'geofence_alarm',level:'中风险',on:1,audit:1,proc:1,th:1,thing:'WL-GeoFence',desc:'设备驶出预设电子围栏范围'},
-    {cat:'作业安全',name:'危险力矩',key:'dangerous_torque',level:'高风险',on:1,audit:1,proc:1,th:1,thing:'WL-Torque',desc:'作业力矩超过安全阈值'},
-    {cat:'作业安全',name:'主动安全报警',key:'active_safety_alarm',level:'中风险',on:0,audit:0,proc:0,th:0,thing:'WL-ActiveSafety',desc:'AI 识别到现场安全隐患'},
     {cat:'设备异常',name:'冷却水温高',key:'coolant_temp_high',level:'高风险',on:1,audit:1,proc:1,th:1,thing:'WL-CoolantTemp;WL-EngineTemp',desc:'设备冷却液温度超过安全阈值'},
-    {cat:'设备异常',name:'液压油温度高',key:'hyd_oil_temp_high',level:'中风险',on:1,audit:1,proc:1,th:1,thing:'WL-HydOilTemp',desc:'液压系统油温异常升高'},
+    {cat:'设备异常',name:'液压油温度高',key:'hyd_oil_temp_high',level:'高风险',on:1,audit:1,proc:1,th:1,thing:'WL-HydOilTemp',desc:'液压系统油温异常升高'},
     {cat:'设备异常',name:'设备离线',key:'device_offline',level:'中风险',on:1,audit:1,proc:0,th:1,thing:'WL-Offline',desc:'设备连续未上报数据'},
     {cat:'设备异常',name:'故障码',key:'fault_code',level:'中风险',on:1,audit:0,proc:1,th:1,thing:'WL-FaultCode',desc:'设备上报故障码时自动生成'},
-    {cat:'设备异常',name:'保养临期',key:'maintenance_due',level:'提示',on:1,audit:0,proc:0,th:0,thing:'WL-Maintain',desc:'保养周期临近提醒'},
-    {cat:'燃油异常',name:'油耗异常',key:'fuel_abnormal',level:'低风险',on:1,audit:0,proc:1,th:1,thing:'WL-FuelRate',desc:'燃油消耗速率偏离正常区间'},
-    {cat:'燃油异常',name:'燃油液位偏低',key:'fuel_level_low',level:'低风险',on:1,audit:1,proc:1,th:1,thing:'WL-FuelLevel',desc:'油箱液位低于安全阈值'}
+    {cat:'作业安全',name:'危险力矩',key:'dangerous_torque',level:'高风险',on:1,audit:1,proc:1,th:1,thing:'WL-Torque',desc:'作业力矩超过安全阈值'},
+    {cat:'作业安全',name:'超速',key:'overspeed',level:'高风险',on:1,audit:1,proc:1,th:1,thing:'WL-Speed',desc:'行驶速度超过安全上限'},
+    {cat:'作业安全',name:'疲劳驾驶',key:'fatigue_driving',level:'中风险',on:1,audit:1,proc:0,th:0,thing:'WL-Fatigue',desc:'连续驾驶时长超过安全上限'},
+    {cat:'作业安全',name:'主动安全报警',key:'active_safety_alarm',level:'中风险',on:0,audit:0,proc:0,th:0,thing:'WL-ActiveSafety',desc:'AI 识别到现场安全隐患'},
+    {cat:'位置',name:'电子围栏报警',key:'geofence_alarm',level:'中风险',on:1,audit:1,proc:1,th:1,thing:'WL-GeoFence',desc:'设备驶出预设电子围栏范围'},
+    {cat:'燃油',name:'油耗异常',key:'fuel_abnormal',level:'低风险',on:1,audit:0,proc:1,th:1,thing:'WL-FuelRate',desc:'燃油消耗速率偏离正常区间'},
+    {cat:'燃油',name:'燃油液位偏低',key:'fuel_level_low',level:'低风险',on:1,audit:1,proc:1,th:1,thing:'WL-FuelLevel',desc:'油箱液位低于安全阈值'},
+    {cat:'提示',name:'保养临期',key:'maintenance_due',level:'提示',on:1,audit:0,proc:0,th:0,thing:'WL-Maintain',desc:'保养周期临近提醒'}
   ];
-  var STORAGE_KEY='sanvist_alert_settings_v4';
+  var STORAGE_KEY='sanvist_alert_settings_v2';
   var CATS=[], EVENTS=[], curEvIdx=-1, curCatIdx=-1, delTarget=null, activeCategory='';
   var PAGE_SIZE=10;
   var curPage=1;
@@ -492,7 +493,7 @@
           + '<td><span class="tag '+(LV_CLS[e.level]||'gray')+'">'+esc(e.level)+'</span></td>'
           + '<td>'+tag(e.audit)+'</td>'
           + '<td class="ths-col">'+ (e.th  ? '<span class="cell-ell" style="max-width:150px" title="'+esc(e.ths||'')+'">'+(esc(e.ths||'')||'—')+'</span>'  : '<span class="tag gray">否</span>')+ '</td>'
-          + '<td class="thing-col" title="'+esc(e.thing||'全部设备')+'">'+esc(e.thing||'全部设备')+'</td>'
+          + '<td class="thing-col" title="'+esc(e.thing)+'">'+esc(e.thing||'-')+'</td>'
           + '<td class="desc-col" title="'+esc(e.desc)+'">'+esc(e.desc||'-')+'</td>'
           + '<td><button class="btn link" onclick="editEv('+i+')">编辑</button>'
           + '<button class="btn link danger" onclick="delEv('+i+')">删除</button></td></tr>';
