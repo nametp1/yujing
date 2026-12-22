@@ -62,7 +62,7 @@
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; z-index: 6;
   }
-  .table th.th-red{color:var(--red);font-weight:600}
+  .table th.th-red{color:var(--ink);font-weight:600}
 
   /* ==== 筛选栏（分段 + 日期范围） ==== */
   .filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px}
@@ -85,17 +85,98 @@
   /* ==== 两级合并列表 ==== */
   .grp-row td{background:#f7f8fa;font-weight:600;color:#202936}
   .grp-row .grp-name{color:#202936}
-  .grp-row .grp-sub{font-weight:400;color:#8a94a2;font-size:12px;margin-left:8px}
   .cnt-cell b{color:var(--red);font-size:15px;font-variant-numeric:tabular-nums}
   .cnt-cell span{color:#8a94a2;font-size:12px}
-  .cnt-cell .sub-cnt{margin-left:4px}
-  .op-btn{height:26px;padding:0 9px;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;color:#384353;margin-right:6px;font-family:inherit}
+  .op-btn{height:26px;padding:0 8px;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;color:#384353;margin-right:4px;font-family:inherit;white-space:nowrap}
   .op-btn:hover{border-color:var(--red);color:var(--red)}
   .op-btn.danger:hover{border-color:var(--red);color:var(--red);background:#fff5f5}
-  .day-tip{font-size:12px;color:#98a2b0}
-  .log-switch{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
+  .log-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
   .log-switch button{border:0;background:#fff;padding:6px 14px;font-size:13px;cursor:pointer;color:#4a5462;font-family:inherit}
   .log-switch button.on{background:var(--red);color:#fff}
+  /* ===== 多选 / 二次确认 ===== */
+  .chk-col{display:table-cell;width:46px;text-align:center}
+  .chk-col input{width:15px;height:15px;cursor:pointer;accent-color:#e60012;vertical-align:middle}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .sel-info{font-size:12px;color:#657080}
+  .sel-info b{color:var(--red)}
+  .modal.confirm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:420px;max-height:80vh;background:#fff;border-radius:10px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .modal.confirm .modal-body{padding:20px 24px;overflow:auto}
+  .modal.confirm .x{border:0;background:none;font-size:23px;color:#7d8793;cursor:pointer}
+  .confirm-desc{color:#657080;line-height:1.7;margin:0}
+  .table td a.lnk{color:#1677ff;text-decoration:none}
+  .table td a.lnk:hover{text-decoration:underline}
+  /* ===== 页面美化 ===== */
+  .page-head{margin:0 0 16px}
+  .crumb{font-size:12px;color:#98a2b0;margin-bottom:8px}
+  .crumb span{color:#c3c9d2;margin:0 6px}
+  .page-title{font-size:22px;font-weight:700;margin:0 0 6px;letter-spacing:-.2px}
+  .overview{display:grid;grid-template-columns:320px 1fr;gap:10px;margin-bottom:14px}
+  .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{background:#fff;border:1px solid #edf0f3;border-radius:10px;padding:9px 14px;box-shadow:0 1px 3px rgba(20,35,55,.03);display:grid;grid-template-columns:1fr auto;grid-template-areas:"lab num" "sub num";align-items:center;column-gap:8px}
+  .kpi-lab{grid-area:lab;display:block;font-size:12px;line-height:1.4;color:#657080}
+  .kpi-num{grid-area:num;display:block;font-size:23px;font-weight:700;margin:0;letter-spacing:-.5px;line-height:1.1}
+  .kpi-sub{grid-area:sub;font-size:11px;line-height:1.4;color:#98a2b0}
+  .kpi.danger .kpi-num{color:var(--red)}
+  .kpi.warn .kpi-num{color:var(--orange)}
+  .kpi.info .kpi-num{color:#2878df}
+  .panel-title{display:flex;align-items:center;gap:10px;padding:10px 14px 8px;border-bottom:1px solid #f0f2f5;font-size:14px;font-weight:700}
+  .panel-title .tip{font-size:12px;font-weight:400;color:#98a2b0}
+  .chart{display:flex;align-items:flex-end;gap:12px;height:78px;padding:18px 14px 22px}
+  .chart .bar{flex:1;min-width:16px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#9cc2f8,#5a90e8);position:relative;transition:height .25s}
+  .chart .bar.today{background:linear-gradient(180deg,#f58f8b,#e60012)}
+  .chart .bar em{position:absolute;bottom:-18px;left:-6px;right:-6px;text-align:center;font-style:normal;font-size:10px;color:#98a2b0;z-index:2}
+  .chart .bar.today em{color:#e60012;font-weight:700}
+  .chart .bar b{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px;color:#657080}
+  .grp-row td{background:#f7f8fa}
+  .grp-row .grp-name{display:inline-flex;align-items:center;gap:8px}
+  .grp-row .grp-name:before{content:'';width:3px;height:14px;border-radius:2px;background:var(--red)}
+  .cnt-cell b{font-size:15px}
+  .btn-group{display:flex;align-items:center;gap:8px}
+  .divider-v{width:1px;height:20px;background:var(--line);margin:0 4px}
+  .empty-state{padding:56px 0;color:#9aa3af;text-align:center;font-size:13px}
+  .empty-state b{display:block;color:#657080;font-size:14px;margin-bottom:6px}
+  .view-row{display:flex;align-items:center;gap:10px;padding:0 16px 14px}
+  #logDrawer .drawer{width:900px}
+  .log-table{table-layout:fixed;width:100%}
+  .log-table th:nth-child(1){width:132px}
+  .log-table th:nth-child(2){width:126px}
+  .log-table th:nth-child(3){width:64px}
+  .log-table th:nth-child(4){width:92px}
+  .log-table th:nth-child(5){width:128px}
+  .log-table th:nth-child(6){width:120px}
+  .log-table th:nth-child(7){width:auto}
+  .log-table td{vertical-align:top}
+  .pager{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:12px 0 0;font-size:12px;color:#657080}
+  .pager .pg{min-width:28px;height:28px;padding:0 8px;border:1px solid var(--line);background:#fff;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;color:#384353}
+  .pager .pg:hover{border-color:var(--red);color:var(--red)}
+  .pager .pg.on{background:var(--red);color:#fff;border-color:var(--red)}
+  .pager .pg:disabled{opacity:.45;cursor:not-allowed;border-color:var(--line);color:#98a2b0}
+  .pager .pg-info{margin-right:auto}
+  .view-switch{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;flex-shrink:0}
+  .view-switch button{border:0;background:#fff;padding:0 14px;height:32px;font-size:13px;color:#4a5462;cursor:pointer;font-family:inherit}
+  .view-switch button.active{background:var(--red);color:#fff}
+  .detail-table{table-layout:fixed;min-width:1040px;width:100%}
+  .detail-table th:nth-child(1){width:136px}
+  .detail-table th:nth-child(2){width:122px}
+  .detail-table th:nth-child(3){width:56px}
+  .detail-table th:nth-child(4){width:86px}
+  .detail-table th:nth-child(5){width:122px}
+  .detail-table th:nth-child(6){width:84px}
+  .detail-table th:nth-child(7){width:84px}
+  .detail-table th:nth-child(8){width:124px}
+  .detail-table th:nth-child(9){width:auto}
+  .detail-table td .desc-cell{white-space:normal;line-height:1.5;color:#4a5462}
+  .table td.desc-cell{white-space:normal;line-height:1.5;color:#4a5462}
+  #mergeWrap .table{table-layout:fixed;min-width:900px;width:100%}
+  #mergeWrap .table th:nth-child(1){width:46px}
+  #mergeWrap .table th:nth-child(2){width:200px}
+  #mergeWrap .table th:nth-child(3){width:92px}
+  #mergeWrap .table th:nth-child(4){width:92px}
+  #mergeWrap .table th:nth-child(5){width:120px}
+  #mergeWrap .table th:nth-child(6){width:auto}
+  #mergeWrap .table th:nth-child(7){width:116px}
+  .detail-table td .dev-cell{font-weight:600;color:#202936}
+  .detail-table td .mono{font-variant-numeric:tabular-nums;color:#202936}
 </style>
 </head>
 <body>
@@ -213,33 +294,66 @@
   </aside>
   <main>
     <section class="page active" id="events">
-      
-      <div class="card"><div class="filters">
-          <div class="seg" id="daySeg"></div>
-          <span class="day-tip">近 7 天内按日查看，默认今日</span>
-          <input class="control search" id="kwName" placeholder="设备编号/序列号" onkeydown="if(event.key==='Enter')doQuery(this)"/>
-          <select class="control" id="projFilter" onchange="doQuery(this)"><option value="">请选择项目</option><option>华东吊装项目</option><option>印尼矿山项目</option><option>泰国道路项目</option><option>澳洲示范项目</option><option>粤港基础项目</option></select>
-          <select class="control" id="devTypeFilter" onchange="doQuery(this)"><option value="">请选择设备类型</option><option>挖掘机</option><option>旋挖钻</option><option>汽车起重机</option></select>
-          <select class="control" id="catFilter" onchange="doQuery(this)"><option value="">请选择预警类型</option><option>设备异常</option><option>作业安全</option><option>位置</option><option>燃油</option><option>提示</option><option>故障码</option></select>
-          <select class="control" id="lvlFilter" onchange="doQuery(this)"><option value="">请选择预警等级</option><option>高风险</option><option>中风险</option><option>低风险</option><option>提示</option></select>
-          <span class="spacer"></span>
-          <button class="btn" onclick="resetQuery()">重置</button>
-          <button class="btn primary" onclick="doQuery(this)">查询</button>
-          <button class="btn" onclick="toast('已导出当前筛选结果')">导出</button>
+      <div class="overview">
+        <div class="kpi-grid">
+          <div class="kpi info"><span class="kpi-lab">预警事件</span><b class="kpi-num" id="kpiEvt">0</b><span class="kpi-sub">当日</span></div>
+          <div class="kpi"><span class="kpi-lab">发生条数</span><b class="kpi-num" id="kpiLogs">0</b><span class="kpi-sub">当日</span></div>
+          <div class="kpi"><span class="kpi-lab">涉及设备</span><b class="kpi-num" id="kpiDev">0</b><span class="kpi-sub">个</span></div>
+          <div class="kpi danger"><span class="kpi-lab">高风险事件</span><b class="kpi-num" id="kpiHigh">0</b><span class="kpi-sub">个</span></div>
         </div>
-        <div class="summary"><div class="metric chartbox"><small>近 7 天预警事件趋势</small><div class="chart"><i class="bar" style="height:42%"></i><i class="bar" style="height:66%"></i><i class="bar" style="height:55%"></i><i class="bar" style="height:82%"></i><i class="bar" style="height:61%"></i><i class="bar" style="height:74%"></i><i class="bar" style="height:58%"></i></div></div></div>
-        <div class="table-wrap"><table class="table"><thead><tr><th style="width:38%">预警事件</th><th class="th-red">风险等级</th><th class="th-red">发生条数</th><th>最近发生</th><th style="width:210px">操作</th></tr></thead><tbody id="mergeBody"></tbody></table></div><div class="footer"><span id="totalCount">共 0 个预警事件</span></div>
+        <div class="card">
+          <div class="panel-title">近 7 天预警趋势<span class="tip">按当前筛选条件统计</span></div>
+          <div class="chart" id="trendChart"></div>
+        </div>
+      </div>
+
+      <div class="card"><div class="filters">
+          <select class="control" id="dayFilter" onchange="onDayFilter(this)"></select>
+          <input class="control search" id="kwName" placeholder="设备编号/序列号" onkeydown="if(event.key==='Enter')doQuery(this)"/>
+          <select class="control" id="projFilter" onchange="doQuery(this)"><option value="">项目</option><option>皖南滨工地质项目</option></select>
+          <select class="control" id="devTypeFilter" onchange="doQuery(this)"><option value="">设备类型</option><option>履带起重机</option><option>挖掘机</option></select>
+          <select class="control" id="catFilter" onchange="doQuery(this)"><option value="">预警类型</option><option>作业安全</option><option>设备异常</option></select>
+          <select class="control" id="lvlFilter" onchange="doQuery(this)"><option value="">预警等级</option><option>高风险</option><option>中风险</option></select>
+          <span class="spacer"></span>
+          <div class="btn-group">
+            <button class="btn" onclick="resetQuery()">重置</button>
+            <button class="btn primary" onclick="doQuery(this)">查询</button>
+            <span class="divider-v"></span>
+            <button class="btn" onclick="toast('已导出当前筛选结果')">导出</button>
+          </div>
+        </div>
+        <div class="view-row">
+          <div class="view-switch">
+            <button type="button" class="active" id="vsMerge" onclick="switchListView('merge')">合并视图</button>
+            <button type="button" id="vsDetail" onclick="switchListView('detail')">明细视图</button>
+          </div>
+          <span class="spacer"></span>
+          <span class="sel-info" id="selInfo">已选 <b>0</b> 项</span>
+          <button class="btn" id="mbOnce" onclick="askIgnore('once')">忽略本次</button>
+          <button class="btn danger" id="mbForever" onclick="askIgnore('forever')">不再接收</button>
+        </div>
+        <div class="table-wrap" id="mergeWrap"><table class="table"><thead><tr><th class="chk-col"><input type="checkbox" id="chkAll" onclick="toggleSelectAll(this)"/></th><th>预警事件</th><th class="th-red">预警等级</th><th class="th-red">发生条数</th><th>最近发生</th><th>预警内容</th><th>操作</th></tr></thead><tbody id="mergeBody"></tbody></table></div>
+        <div class="table-wrap" id="detailWrap" style="display:none"><table class="table detail-table"><thead><tr><th>预警时间</th><th>设备序列号</th><th>自编号</th><th>设备类型</th><th>所属项目</th><th>预警类型</th><th class="th-red">预警等级</th><th class="th-red">触发值 / 预警值</th><th>预警内容</th></tr></thead><tbody id="detailBody"></tbody></table></div>
+        <div class="footer"><span id="totalCount">共 0 个预警事件</span></div>
       </div>
     </section>
   </main>
   </div>
 </div>
 
-  <div class="drawer-mask" id="detailDrawer" onclick="maskClose(event,'detailDrawer')"><div class="drawer"><div class="drawer-head"><div><b style="font-size:18px" id="detailName">预警详情</b><span class="sub">事件编号 EVT-20260826-00128</span></div><button class="x" onclick="closeLayer('detailDrawer')">×</button></div><div class="drawer-body"><div class="section"><h3>事件信息</h3><div class="detail-grid"><div class="kv"><label>事业部</label><span id="detailBU">重起</span></div><div class="kv"><label>风险等级</label><span class="tag high">高风险</span></div><div class="kv"><label>设备</label><span>WJ0012 · 挖掘机</span></div><div class="kv"><label>发生时间</label><span>2026-08-26 10:32:16</span></div><div class="kv"><label>来源扩展 / 链路</label><span id="detailSource"></span></div><div class="kv"><label>触发值 / 预警值</label><span id="detailValue"></span></div></div></div><div class="section"><h3>来源数据</h3><div class="mapping-demo"><div class="mapping-box"><h4>来源系统原始信息</h4><div class="mapping-row"><span>baseType</span><code>20</code></div><div class="mapping-row"><span>warnType</span><code>03</code></div><div class="mapping-row"><span>temperature</span><code>102</code></div></div><div class="mapping-arrow">→</div><div class="mapping-box"><h4>SanVIST统一事件</h4><div class="mapping-row"><span>标准编码</span><code>ENGINE_TEMP_HIGH</code></div><div class="mapping-row"><span>事件名称</span><span>水温过高</span></div><div class="mapping-row"><span>等级</span><span>高风险</span></div></div></div></div><div class="section"><h3>处理记录</h3><div class="timeline"><div class="time-item"><b>系统生成预警记录</b><small class="sub">10:32 · 命中客户“标准档”阈值</small></div><div class="time-item"><b>已发送 App PUSH</b><small class="sub">10:33 · 通知设备管理员等 3 人</small></div><div class="time-item"><b>处理人已受理，进入处理中</b><small class="sub">10:45 · 张工 已接单</small></div></div></div><div class="section"><h3>处理事件</h3><div class="field"><label>处理说明</label><textarea placeholder="请输入原因、处理措施或备注"></textarea></div></div></div><div class="drawer-foot"><button class="btn" onclick="closeLayer('detailDrawer')">关闭</button>
+  <div class="drawer-mask" id="detailDrawer" onclick="maskClose(event,'detailDrawer')"><div class="drawer"><div class="drawer-head"><div><b style="font-size:18px" id="detailName">预警详情</b><span class="sub">事件编号 EVT-20260826-00128</span></div><button class="x" onclick="closeLayer('detailDrawer')">×</button></div><div class="drawer-body"><div class="section"><h3>事件信息</h3><div class="detail-grid"><div class="kv"><label>事业部</label><span id="detailBU">重起</span></div><div class="kv"><label>预警等级</label><span class="tag high">高风险</span></div><div class="kv"><label>设备</label><span>WJ0012 · 挖掘机</span></div><div class="kv"><label>发生时间</label><span>08-26 10:32</span></div><div class="kv"><label>来源扩展 / 链路</label><span id="detailSource"></span></div><div class="kv"><label>触发值 / 预警值</label><span id="detailValue"></span></div></div></div><div class="section"><h3>来源数据</h3><div class="mapping-demo"><div class="mapping-box"><h4>来源系统原始信息</h4><div class="mapping-row"><span>baseType</span><code>20</code></div><div class="mapping-row"><span>warnType</span><code>03</code></div><div class="mapping-row"><span>temperature</span><code>102</code></div></div><div class="mapping-arrow">→</div><div class="mapping-box"><h4>SanVIST统一事件</h4><div class="mapping-row"><span>标准编码</span><code>ENGINE_TEMP_HIGH</code></div><div class="mapping-row"><span>事件名称</span><span>水温过高</span></div><div class="mapping-row"><span>等级</span><span>高风险</span></div></div></div></div><div class="section"><h3>处理记录</h3><div class="timeline"><div class="time-item"><b>系统生成预警记录</b><small class="sub">10:32 · 命中客户“标准档”阈值</small></div><div class="time-item"><b>已发送 App PUSH</b><small class="sub">10:33 · 通知设备管理员等 3 人</small></div><div class="time-item"><b>处理人已受理，进入处理中</b><small class="sub">10:45 · 张工 已接单</small></div></div></div><div class="section"><h3>处理事件</h3><div class="field"><label>处理说明</label><textarea placeholder="请输入原因、处理措施或备注"></textarea></div></div></div><div class="drawer-foot"><button class="btn" onclick="closeLayer('detailDrawer')">关闭</button>
       <button class="btn" onclick="markProcessing()">开始处理</button><button class="btn" onclick="toast('已标记为忽略')">忽略</button><button class="btn primary" onclick="saveAndClose('detailDrawer','事件已处理')">完成处理</button></div></div></div>
 
-  <!-- 发生时间日志抽屉（需求3：按设备维度下钻） -->
-  <div class="drawer-mask" id="logDrawer" onclick="maskClose(event,'logDrawer')"><div class="drawer"><div class="drawer-head"><div><b style="font-size:18px" id="logTitle">发生时间日志</b><span class="sub" id="logScopeTip"></span></div><button class="x" onclick="closeLayer('logDrawer')">×</button></div><div class="drawer-body"><div class="log-switch"><button type="button" class="on" id="logScopeDay" onclick="setLogScope('day',this)">当日</button><button type="button" id="logScope7d" onclick="setLogScope('7d',this)">近 7 天</button></div><div class="table-wrap" style="padding:0"><table class="table"><thead><tr><th>发生时间</th><th>设备编号</th><th>自编号</th><th>设备类型</th><th>所属项目</th><th class="th-red">触发值 / 预警值</th></tr></thead><tbody id="logBody"></tbody></table></div></div><div class="drawer-foot"><button class="btn" onclick="closeLayer('logDrawer')">关闭</button></div></div></div>
+  <!-- 预警记录抽屉（需求3：按设备维度下钻） -->
+  <div class="drawer-mask" id="logDrawer" onclick="maskClose(event,'logDrawer')"><div class="drawer"><div class="drawer-head"><div><b style="font-size:18px" id="logTitle">预警记录</b></div><button class="x" onclick="closeLayer('logDrawer')">×</button></div><div class="drawer-body"><div class="log-toolbar"><div class="seg" id="logDaySeg"></div></div><div class="table-wrap" style="padding:0"><table class="table log-table"><thead><tr><th>发生时间</th><th>设备编号</th><th>自编号</th><th>设备类型</th><th>所属项目</th><th class="th-red">触发值 / 预警值</th><th>预警内容</th></tr></thead><tbody id="logBody"></tbody></table></div><div class="pager" id="logPager"></div></div><div class="drawer-foot"><button class="btn" onclick="closeLayer('logDrawer')">关闭</button></div></div></div>
+
+  <div class="modal-mask" id="confirmModal" onclick="maskClose(event,'confirmModal')">
+    <div class="modal confirm">
+      <div class="modal-head"><b id="confirmTitle" style="font-size:16px">确认忽略本次？</b><button class="x" onclick="closeLayer('confirmModal')">×</button></div>
+      <div class="modal-body"><p class="confirm-desc" id="confirmDesc"></p></div>
+      <div class="modal-foot"><button class="btn" onclick="closeLayer('confirmModal')">取消</button><button class="btn primary" id="confirmOk" onclick="confirmIgnore()">确认</button></div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
   <script>
@@ -294,76 +408,143 @@
     toast('已开始处理');
   }
 
-  /* ===== 需求1：近7天按日选择，默认今日 ===== */
-  var DAYS = ['11-17','11-16','11-15','11-14','11-13','11-12','11-11'];
-  var DAY_FULL = { '11-17':'2026-11-17','11-16':'2026-11-16','11-15':'2026-11-15','11-14':'2026-11-14','11-13':'2026-11-13','11-12':'2026-11-12','11-11':'2026-11-11' };
-  var curDay = '11-17';
+  /* ===== 需求1：近 7 天按日筛选，默认今日 ===== */
+  var DAYS = ['11-18','11-17','11-16','11-15','11-14','11-13','11-12'];
+  var DAY_FULL = { '11-18':'2026-11-18','11-17':'2026-11-17','11-16':'2026-11-16','11-15':'2026-11-15','11-14':'2026-11-14','11-13':'2026-11-13','11-12':'2026-11-12' };
+  var curDay = '11-18';
+  var dayScope = 'today';   /* today | 具体日期 */
+
+  function buildDayFilter(){
+    var sel = document.getElementById('dayFilter');
+    if (!sel) return;
+    var opts = ['<option value="today">今天</option>']
+      .concat(DAYS.slice(1).map(function(d){ return '<option value="' + d + '">' + d + '</option>'; }));
+    sel.innerHTML = opts.join('');
+    sel.value = dayScope;
+  }
+  function onDayFilter(sel){
+    dayScope = sel.value;
+    curDay = dayScope === 'today' ? DAYS[0] : dayScope;
+    renderList();
+  }
   var IGNORED = {};   // 需求6：永久忽略的「账号 × 通知类型」
 
-  /* ===== 需求3：两级合并数据：通知类型 → 预警事件 → 设备时间日志 ===== */
+  /* ===== 数据：预警明细（预警时间 / 设备序列号 / 自编号 / 设备类型 / 所属项目 / 预警类型 / 预警等级 / 触发值 / 预警内容） ===== */
   var MERGED = [
-    { cat:'设备异常', evt:'发动机水温过高', lv:'高风险', logs:[
-      {dev:'WJ0012',self:'ZB003',type:'挖掘机',proj:'印尼矿山项目',t:'2026-11-17 10:32',val:'102℃ / 95℃'},
-      {dev:'SY365H-087',self:'EX-087',type:'挖掘机',proj:'澳洲示范项目',t:'2026-11-17 09:18',val:'101℃ / 95℃'},
-      {dev:'SR285-043',self:'XR-043',type:'旋挖钻',proj:'粤港基础项目',t:'2026-11-16 20:41',val:'103℃ / 95℃'},
-      {dev:'SY215C-116',self:'EX-116',type:'挖掘机',proj:'泰国道路项目',t:'2026-11-15 14:20',val:'100℃ / 95℃'}
+    { cat:'作业安全', evt:'强制解除操作', lv:'高风险', logs:[
+      {dev:'TE9120CF1358',self:'-',type:'履带起重机',proj:'皖南滨工地质项目',t:'2026-11-18 09:12:40',val:'-',desc:'检测到二级强制解除操作，请确认解除操作及现场作业安全。'},
+      {dev:'TE9120CF1358',self:'-',type:'履带起重机',proj:'皖南滨工地质项目',t:'2026-11-17 09:18:00',val:'-',desc:'检测到二级强制解除操作，请确认解除操作及现场作业安全。'},
+      {dev:'TE9120CF1358',self:'-',type:'履带起重机',proj:'皖南滨工地质项目',t:'2026-11-15 15:06:33',val:'-',desc:'检测到二级强制解除操作，请确认解除操作及现场作业安全。'}
     ]},
-    { cat:'设备异常', evt:'设备离线超时', lv:'中风险', logs:[
-      {dev:'SY365H-087',self:'EX-087',type:'挖掘机',proj:'澳洲示范项目',t:'2026-11-17 09:18',val:'26h / 24h'},
-      {dev:'SY215C-118',self:'EX-118',type:'挖掘机',proj:'印尼矿山项目',t:'2026-11-16 18:05',val:'30h / 24h'}
+    { cat:'作业安全', evt:'超载作业', lv:'高风险', logs:[
+      {dev:'TE9120CF1358',self:'-',type:'履带起重机',proj:'皖南滨工地质项目',t:'2026-11-18 07:20:30',val:'-',desc:'设备持续超过额定载荷，请立即停止超载作业并核实载荷。'},
+      {dev:'SY003MC1858',self:'-',type:'挖掘机',proj:'皖南滨工地质项目',t:'2026-11-16 11:05:47',val:'-',desc:'设备持续超过额定载荷，请立即停止超载作业并核实载荷。'},
+      {dev:'TE9120CF1358',self:'-',type:'履带起重机',proj:'皖南滨工地质项目',t:'2026-11-13 09:40:00',val:'-',desc:'设备持续超过额定载荷，请立即停止超载作业并核实载荷。'}
     ]},
-    { cat:'作业安全', evt:'未试吊动作', lv:'高风险', logs:[
-      {dev:'SAC1200E-19',self:'QZ-019',type:'汽车起重机',proj:'华东吊装项目',t:'2026-11-17 16:20',val:'0 次 / 1 次'},
-      {dev:'SAC1200E-20',self:'QZ-020',type:'汽车起重机',proj:'华东吊装项目',t:'2026-11-16 11:05',val:'0 次 / 1 次'},
-      {dev:'SY215C-116',self:'EX-116',type:'挖掘机',proj:'泰国道路项目',t:'2026-11-13 09:40',val:'0 次 / 1 次'}
-    ]},
-    { cat:'作业安全', evt:'主动安全报警', lv:'高风险', logs:[
-      {dev:'SY215C-118',self:'EX-118',type:'挖掘机',proj:'印尼矿山项目',t:'2026-11-17 15:06',val:'—'},
-      {dev:'WJ0012',self:'ZB003',type:'挖掘机',proj:'印尼矿山项目',t:'2026-11-15 10:12',val:'—'}
-    ]},
-    { cat:'设备异常', evt:'昨日怠速比过高', lv:'低风险', logs:[
-      {dev:'SY215C-116',self:'EX-116',type:'挖掘机',proj:'泰国道路项目',t:'2026-11-17 08:00',val:'45% / 40%'},
-      {dev:'SY215C-116',self:'EX-116',type:'挖掘机',proj:'泰国道路项目',t:'2026-11-16 08:00',val:'44% / 40%'},
-      {dev:'SY215C-116',self:'EX-116',type:'挖掘机',proj:'泰国道路项目',t:'2026-11-12 08:00',val:'46% / 40%'}
-    ]},
-    { cat:'故障码', evt:'机油压力过低（P013）', lv:'高风险', logs:[
-      {dev:'SY005NCD13058',self:'—',type:'挖掘机',proj:'泰国道路项目',t:'2026-11-17 07:42',val:'故障码 P013'},
-      {dev:'SY005NCD13058',self:'—',type:'挖掘机',proj:'泰国道路项目',t:'2026-11-14 16:12',val:'故障码 P013'}
-    ]},
-    { cat:'位置', evt:'电子围栏报警', lv:'中风险', logs:[
-      {dev:'SR285-043',self:'XR-043',type:'旋挖钻',proj:'粤港基础项目',t:'2026-11-17 18:05',val:'驶出围栏'},
-      {dev:'SR285-043',self:'XR-043',type:'旋挖钻',proj:'粤港基础项目',t:'2026-11-16 19:22',val:'驶出围栏'}
-    ]},
-    { cat:'燃油', evt:'燃油液位偏低', lv:'低风险', logs:[
-      {dev:'SY215C-116',self:'EX-116',type:'挖掘机',proj:'泰国道路项目',t:'2026-11-17 11:30',val:'18% / 20%'},
-      {dev:'SY215C-116',self:'EX-116',type:'挖掘机',proj:'泰国道路项目',t:'2026-11-15 12:10',val:'17% / 20%'}
-    ]},
-    { cat:'提示', evt:'停车提示', lv:'提示', logs:[
-      {dev:'SY215C-116',self:'EX-116',type:'挖掘机',proj:'泰国道路项目',t:'2026-11-17 12:00',val:'30min / 30min'},
-      {dev:'SY215C-116',self:'EX-116',type:'挖掘机',proj:'泰国道路项目',t:'2026-11-16 12:00',val:'35min / 30min'}
+    { cat:'设备异常', evt:'长时间无动作', lv:'中风险', logs:[
+      {dev:'SY921MC0588',self:'-',type:'挖掘机',proj:'皖南滨工地质项目',t:'2026-11-18 08:45:09',val:'12min > 10min',desc:'设备连续无动作时长超过10分钟，请确认设备状态与作业安排。'},
+      {dev:'SY003MC1858',self:'-',type:'挖掘机',proj:'皖南滨工地质项目',t:'2026-11-18 07:42:10',val:'11min > 10min',desc:'设备连续无动作时长超过10分钟，请确认设备状态与作业安排。'},
+      {dev:'SY921CM0588',self:'-',type:'挖掘机',proj:'皖南滨工地质项目',t:'2026-11-17 10:05:12',val:'15min > 10min',desc:'设备连续无动作时长超过10分钟，请确认设备状态与作业安排。'},
+      {dev:'SY921MC0588',self:'-',type:'挖掘机',proj:'皖南滨工地质项目',t:'2026-11-16 20:41:22',val:'12min > 10min',desc:'设备连续无动作时长超过10分钟，请确认设备状态与作业安排。'},
+      {dev:'SY921CM0588',self:'-',type:'挖掘机',proj:'皖南滨工地质项目',t:'2026-11-14 12:00:00',val:'11min > 10min',desc:'设备连续无动作时长超过10分钟，请确认设备状态与作业安排。'},
+      {dev:'SY003MC1858',self:'-',type:'挖掘机',proj:'皖南滨工地质项目',t:'2026-11-11 08:00:00',val:'15min > 10min',desc:'设备连续无动作时长超过10分钟，请确认设备状态与作业安排。'}
     ]}
   ];
+
+  var listView = 'merge';
+  function switchListView(v){
+    listView = v;
+    document.getElementById('vsMerge').classList.toggle('active', v === 'merge');
+    document.getElementById('vsDetail').classList.toggle('active', v === 'detail');
+    document.getElementById('mergeWrap').style.display = v === 'merge' ? '' : 'none';
+    document.getElementById('detailWrap').style.display = v === 'detail' ? '' : 'none';
+    renderList();
+  }
+  function detailRows(){
+    var f = getFilters();
+    var rows = [];
+    MERGED.forEach(function(x){
+      if (IGNORED[x.cat]) return;
+      if (f.cat && x.cat !== f.cat) return;
+      if (f.lvl && x.lv !== f.lvl) return;
+      x.logs.forEach(function(l){
+        if (!logMatch(l, f)) return;
+        if (l.t.slice(0,10) !== DAY_FULL[curDay]) return;
+        rows.push({ cat:x.cat, evt:x.evt, lv:x.lv, l:l });
+      });
+    });
+    rows.sort(function(a,b){ return b.l.t.localeCompare(a.l.t); });
+    return rows;
+  }
+  function renderDetailRows(){
+    var body = document.getElementById('detailBody');
+    if (!body) return;
+    var rows = detailRows();
+    var html = rows.map(function(r){
+      var l = r.l;
+      return '<tr>'
+        + '<td class="mono">'+esc(l.t.replace('2026-',''))+'</td>'
+        + '<td class="dev-cell">'+esc(l.dev)+'</td>'
+        + '<td>'+esc(l.self || '-')+'</td>'
+        + '<td>'+esc(l.type)+'</td>'
+        + '<td>'+esc(l.proj)+'</td>'
+        + '<td>'+esc(r.cat)+'</td>'
+        + '<td>'+lvTag(r.lv)+'</td>'
+        + '<td class="mono">'+esc(l.val || '-')+'</td>'
+        + '<td class="desc-cell">'+esc(l.desc || '-')+'</td>'
+        + '</tr>';
+    }).join('');
+    body.innerHTML = html || '<tr><td colspan="8"><div class="empty-state"><b>当前条件暂无预警记录</b>可调整日期或筛选条件后重试</div></td></tr>';
+  }
+  function renderList(){
+    if (listView === 'detail'){
+      renderDetailRows(); renderKpiForDetail(); renderTrend(); updateSelInfo();
+      var t = document.getElementById('totalCount');
+      if (t) t.textContent = '共 ' + detailRows().length + ' 条预警记录';
+      return;
+    }
+    renderMerged();
+  }
+
+  function renderKpi(items, totalLogs){
+    var devs = {}, high = 0;
+    items.forEach(function(x){
+      if (x.lv === '高风险') high++;
+      x.dayLogs.forEach(function(l){ devs[l.dev] = true; });
+    });
+    var set = function(id, v){ var el = document.getElementById(id); if (el) el.textContent = v; };
+    set('kpiEvt', items.length);
+    set('kpiLogs', totalLogs);
+    set('kpiDev', Object.keys(devs).length);
+    set('kpiHigh', high);
+  }
+  function renderTrend(){
+    var box = document.getElementById('trendChart');
+    if (!box) return;
+    var f = getFilters();
+    var counts = DAYS.map(function(d){ return 0; });
+    MERGED.forEach(function(x){
+      if (IGNORED[x.cat]) return;
+      if (f.cat && x.cat !== f.cat) return;
+      if (f.lvl && x.lv !== f.lvl) return;
+      x.logs.forEach(function(l){
+        if (!logMatch(l, f)) return;
+        var day = l.t.slice(5,10);
+        var i = DAYS.indexOf(day);
+        if (i > -1) counts[i]++;
+      });
+    });
+    var max = Math.max.apply(null, counts) || 1;
+    box.innerHTML = DAYS.map(function(d, i){
+      var h = Math.max(6, Math.round(counts[i] / max * 100));
+      var today = (d === DAYS[0]) ? ' today' : '';
+      return '<div class="bar'+today+'" style="height:'+h+'%"><b>'+counts[i]+'</b><em>'+(i===0?'今天':d.slice(3))+'</em></div>';
+    }).join('');
+  }
 
   function lvTag(lv){
     var m = {'高风险':'high','中风险':'mid','低风险':'low','提示':'info'};
     return '<span class="tag '+(m[lv]||'gray')+'">'+lv+'</span>';
-  }
-
-  function buildDaySeg(){
-    var seg = document.getElementById('daySeg');
-    if (!seg) return;
-    seg.innerHTML = DAYS.map(function(d, i){
-      return '<button type="button" class="seg-item'+(i===0?' active':'')+'" onclick="pickDay(this,\''+d+'\')">'
-        + (i===0 ? '今日 '+d : d) + '</button>';
-    }).join('');
-  }
-
-  function pickDay(btn, d){
-    curDay = d;
-    var box = btn.closest('.seg');
-    if (box) box.querySelectorAll('.seg-item').forEach(function(b){ b.classList.remove('active'); });
-    btn.classList.add('active');
-    renderMerged();
   }
 
   function getFilters(){
@@ -391,53 +572,73 @@
     }).map(function(x){
       var matched = x.logs.filter(function(l){ return logMatch(l, f); });
       var dayLogs = matched.filter(function(l){ return l.t.slice(0,10) === DAY_FULL[curDay]; });
-      return { cat:x.cat, evt:x.evt, lv:x.lv, dayLogs:dayLogs, weekCount:matched.length };
+      return { cat:x.cat, evt:x.evt, lv:x.lv, dayLogs:dayLogs, desc: (dayLogs[0] && dayLogs[0].desc) || (x.logs[0] && x.logs[0].desc) || '-' };
     }).filter(function(x){ return x.dayLogs.length > 0; });
 
     var html = '', totalLogs = 0, shownCats = {};
     items.forEach(function(x){
       if (!shownCats[x.cat]){
         shownCats[x.cat] = true;
-        var catEvents = items.filter(function(y){ return y.cat === x.cat; });
-        var catLogs = catEvents.reduce(function(s, y){ return s + y.dayLogs.length; }, 0);
-        html += '<tr class="grp-row"><td colspan="5"><span class="grp-name">'+esc(x.cat)+'</span>'
-          + '<span class="grp-sub">'+catEvents.length+' 个预警事件 · 当日共 '+catLogs+' 条</span></td></tr>';
+        html += '<tr class="grp-row"><td colspan="7"><span class="grp-name">'+esc(x.cat)+'</span></td></tr>';
       }
       var dayLogs = x.dayLogs.slice().sort(function(a,b){ return a.t.localeCompare(b.t); });
-      var lastT = dayLogs.length ? dayLogs[dayLogs.length-1].t.slice(11,16) : '—';
+      var lastT = dayLogs.length ? dayLogs[dayLogs.length-1].t.slice(5,16) : '—';
       totalLogs += dayLogs.length;
       html += '<tr>'
+        + '<td class="chk-col"><input type="checkbox" class="row-chk" data-evt="'+esc(x.evt)+'"'+(selected[x.evt]?' checked':'')+' onchange="toggleRowSel(this)"/></td>'
         + '<td><b>'+esc(x.evt)+'</b></td>'
         + '<td>'+lvTag(x.lv)+'</td>'
-        + '<td class="cnt-cell"><b>'+dayLogs.length+'</b> 条<span class="sub-cnt">· 近7天 '+x.weekCount+' 条</span></td>'
+        + '<td class="cnt-cell"><b>'+dayLogs.length+'</b> 条</td>'
         + '<td>'+esc(lastT)+'</td>'
-        + '<td><button class="op-btn" onclick="openLogs(\''+esc(x.evt)+'\')">查看日志</button>'
-        + '<button class="op-btn" onclick="ignoreOnce(\''+esc(x.evt)+'\')">忽略本次</button>'
-        + '<button class="op-btn danger" onclick="ignoreForever(\''+esc(x.cat)+'\')">忽略全部</button></td>'
+        + '<td class="desc-cell">'+esc(x.desc)+'</td>'
+        + '<td><button class="op-btn" onclick="openLogs(\''+esc(x.evt)+'\')">预警记录</button></td>'
         + '</tr>';
     });
-    body.innerHTML = html || '<tr><td colspan="5" style="text-align:center;color:#9aa3af;padding:30px">当前条件暂无预警事件</td></tr>';
+    body.innerHTML = html || '<tr><td colspan="7"><div class="empty-state"><b>当前条件暂无预警事件</b>可调整日期或筛选条件后重试</div></td></tr>';
     var total = document.getElementById('totalCount');
     if (total) total.textContent = '共 '+items.length+' 个预警事件 · 当日 '+totalLogs+' 条';
+    updateSelInfo();
+    renderKpi(items, totalLogs);
+    renderTrend();
+  }
+  function renderKpiForDetail(){
+    var rows = detailRows();
+    var devs = {}, high = 0, evts = {};
+    rows.forEach(function(r){
+      devs[r.l.dev] = true;
+      evts[r.evt] = true;
+      if (r.lv === '高风险') high++;
+    });
+    var set = function(id, v){ var el = document.getElementById(id); if (el) el.textContent = v; };
+    set('kpiEvt', Object.keys(evts).length);
+    set('kpiLogs', rows.length);
+    set('kpiDev', Object.keys(devs).length);
+    set('kpiHigh', high);
   }
 
   /* ===== 需求3：下钻——按设备维度查看发生时间日志 ===== */
-  var curLogEvt = '', logScope = 'day';
+  var curLogEvt = '';
+  var logPage = 1, LOG_PAGE_SIZE = 10;
   function openLogs(evt){
-    curLogEvt = evt; logScope = 'day';
-    var item = MERGED.filter(function(x){ return x.evt === evt; })[0];
+    curLogEvt = evt;
+    logPage = 1;
     var name = document.getElementById('logTitle');
-    if (name) name.textContent = evt + ' · 发生时间日志';
-    var sw1 = document.getElementById('logScopeDay'), sw7 = document.getElementById('logScope7d');
-    if (sw1 && sw7){ sw1.classList.add('on'); sw7.classList.remove('on'); }
+    if (name) name.textContent = '预警记录';
+    buildLogDaySeg();
     renderLogs();
     openModal('logDrawer');
   }
-  function setLogScope(scope, btn){
-    logScope = scope;
-    var sw = btn.closest('.log-switch');
-    if (sw) sw.querySelectorAll('button').forEach(function(b){ b.classList.remove('on'); });
-    btn.classList.add('on');
+  function buildLogDaySeg(){
+    var box = document.getElementById('logDaySeg');
+    if (!box) return;
+    box.innerHTML = DAYS.map(function(d, i){
+      return '<button type="button" class="seg-item' + (d === curDay ? ' active' : '') + '" onclick="pickLogDay(\'' + d + '\')">' + (i === 0 ? '今天' : d) + '</button>';
+    }).join('');
+  }
+  function pickLogDay(d){
+    curDay = d;
+    logPage = 1;
+    buildLogDaySeg();
     renderLogs();
   }
   function renderLogs(){
@@ -448,44 +649,132 @@
     if (item){
       var f = getFilters();
       logs = item.logs.filter(function(l){ return logMatch(l, f); });
-      if (logScope === 'day') logs = logs.filter(function(l){ return l.t.slice(0,10) === DAY_FULL[curDay]; });
+      logs = logs.filter(function(l){ return l.t.slice(0,10) === DAY_FULL[curDay]; });
       logs = logs.slice().sort(function(a,b){ return b.t.localeCompare(a.t); });
     }
-    var html = logs.map(function(l){
-      return '<tr><td>'+esc(l.t)+'</td><td>'+esc(l.dev)+'</td><td>'+esc(l.self)+'</td><td>'+esc(l.type)+'</td><td>'+esc(l.proj)+'</td><td class="trig-col">'+esc(l.val)+'</td></tr>';
+    var total = logs.length;
+    var pages = Math.max(1, Math.ceil(total / LOG_PAGE_SIZE));
+    if (logPage > pages) logPage = pages;
+    if (logPage < 1) logPage = 1;
+    var pageLogs = logs.slice((logPage - 1) * LOG_PAGE_SIZE, logPage * LOG_PAGE_SIZE);
+    var html = pageLogs.map(function(l){
+      return '<tr><td>'+esc(l.t.slice(5))+'</td><td>'+esc(l.dev)+'</td><td>'+esc(l.self)+'</td><td>'+esc(l.type)+'</td><td>'+esc(l.proj)+'</td><td class="trig-col">'+esc(l.val)+'</td><td class="desc-cell">'+esc(l.desc || '-')+'</td></tr>';
     }).join('');
-    body.innerHTML = html || '<tr><td colspan="6" style="text-align:center;color:#9aa3af;padding:20px">暂无日志记录</td></tr>';
-    var tip = document.getElementById('logScopeTip');
-    if (tip) tip.textContent = (logScope === 'day' ? '当日（'+DAY_FULL[curDay]+'）' : '近 7 天') + ' · 共 '+logs.length+' 条';
+    body.innerHTML = html || '<tr><td colspan="7" style="text-align:center;color:#9aa3af;padding:20px">暂无日志记录</td></tr>';
+    renderLogPager(total, pages);
+  }
+  function renderLogPager(total, pages){
+    var box = document.getElementById('logPager');
+    if (!box) return;
+    var btns = '';
+    btns += '<button type="button" class="pg" '+(logPage===1?'disabled':'')+' onclick="goLogPage('+(logPage-1)+')">‹</button>';
+    for (var i = 1; i <= pages; i++){
+      btns += '<button type="button" class="pg'+(i===logPage?' on':'')+'" onclick="goLogPage('+i+')">'+i+'</button>';
+    }
+    btns += '<button type="button" class="pg" '+(logPage===pages?'disabled':'')+' onclick="goLogPage('+(logPage+1)+')">›</button>';
+    box.innerHTML = '<span class="pg-info">共 '+total+' 条</span>' + btns;
+  }
+  function goLogPage(n){
+    logPage = n;
+    renderLogs();
   }
 
-  /* ===== 需求6：清除消息 ===== */
-  function ignoreOnce(evt){
-    var item = MERGED.filter(function(x){ return x.evt === evt; })[0];
-    if (!item) return;
-    var f = getFilters();
-    var cands = item.logs.filter(function(l){
-      return logMatch(l, f) && l.t.slice(0,10) === DAY_FULL[curDay];
-    }).sort(function(a,b){ return b.t.localeCompare(a.t); });
-    if (!cands.length){ toast('当日暂无可忽略记录'); return; }
-    item.logs.splice(item.logs.indexOf(cands[0]), 1);
-    toast('已忽略 1 条预警');
-    renderMerged();
+  /* ===== 需求6：清除消息（列表多选 → 忽略本次 / 不再接收 → 二次确认） ===== */
+  var selected = {}, pendingScope = null;
+
+  function toggleRowSel(el){
+    var evt = el.getAttribute('data-evt');
+    if (el.checked) selected[evt] = true; else delete selected[evt];
+    updateSelInfo();
   }
-  function ignoreForever(cat){
-    IGNORED[cat] = true;
-    toast('已忽略全部「'+cat+'」，本账号不再接收此类通知');
-    renderMerged();
+  function toggleSelectAll(el){
+    var on = el.checked;
+    selected = {};
+    document.querySelectorAll('.row-chk').forEach(function(cb){
+      cb.checked = on;
+      if (on) selected[cb.getAttribute('data-evt')] = true;
+    });
+    updateSelInfo();
+  }
+  function updateSelInfo(){
+    var n = Object.keys(selected).length;
+    var info = document.getElementById('selInfo');
+    if (info) info.innerHTML = '已选 <b>' + n + '</b> 项';
+    var all = document.querySelectorAll('#mergeBody .row-chk').length;
+    var box = document.getElementById('chkAll');
+    if (box){
+      box.checked = all > 0 && n >= all;
+      box.indeterminate = n > 0 && n < all;
+    }
+    var b1 = document.getElementById('mbOnce'), b2 = document.getElementById('mbForever');
+    if (b1) b1.disabled = n === 0;
+    if (b2) b2.disabled = n === 0;
+  }
+  function clearSelection(){
+    selected = {};
+    document.querySelectorAll('.row-chk').forEach(function(cb){ cb.checked = false; });
+    updateSelInfo();
+  }
+  function askIgnore(scope){
+    var keys = Object.keys(selected);
+    if (!keys.length){ toast('请先选择要忽略的预警'); return; }
+    pendingScope = scope;
+    document.getElementById('confirmTitle').textContent = scope === 'forever' ? '确认不再接收？' : '确认忽略本次？';
+    document.getElementById('confirmDesc').textContent = scope === 'forever'
+      ? '所选预警事件将不再接收通知，同时在预警设置中关闭对应分类的开关。'
+      : '所选预警事件的当前消息将被忽略，不会影响后续通知。';
+    openModal('confirmModal');
+  }
+  function confirmIgnore(){
+    var scope = pendingScope;
+    pendingScope = null;
+    closeLayer('confirmModal');
+    if (scope) batchIgnore(scope);
+  }
+  function markCategoryOff(cats){
+    try {
+      var saved = JSON.parse(sessionStorage.getItem('warnCategoryOff') || '{}');
+      cats.forEach(function(c){ saved[c] = true; });
+      sessionStorage.setItem('warnCategoryOff', JSON.stringify(saved));
+    } catch (e) {}
+  }
+  function syncIgnoredFromStorage(){
+    try {
+      var saved = JSON.parse(sessionStorage.getItem('warnCategoryOff') || '{}');
+      sessionStorage.removeItem('warnCategoryOff');
+      Object.keys(saved).forEach(function(k){ if (saved[k]) IGNORED[k] = true; });
+    } catch (e) {}
+  }
+  function batchIgnore(scope){
+    var keys = Object.keys(selected);
+    if (!keys.length){ toast('请先选择要忽略的预警'); return; }
+    var removed = 0, cats = [];
+    MERGED.forEach(function(x){
+      if (keys.indexOf(x.evt) === -1) return;
+      removed += x.logs.length;
+      x.logs = [];
+      if (cats.indexOf(x.cat) < 0) cats.push(x.cat);
+    });
+    if (scope === 'forever'){
+      cats.forEach(function(c){ IGNORED[c] = true; });
+      markCategoryOff(cats);
+      toast('已不再接收所选预警');
+    } else {
+      toast('已忽略 '+removed+' 条预警');
+    }
+    clearSelection();
+    renderList();
   }
 
-  function doQuery(btn){ renderMerged(); }
+  function doQuery(btn){ renderList(); }
   function resetQuery(){
     var el = function(id){ return document.getElementById(id); };
     ['kwName','projFilter','devTypeFilter','catFilter','lvlFilter'].forEach(function(id){ if (el(id)) el(id).value = ''; });
-    renderMerged();
+    renderList();
   }
 
-  buildDaySeg();
+  syncIgnoredFromStorage();
+  buildDayFilter();
   renderMerged();
 
 </script>

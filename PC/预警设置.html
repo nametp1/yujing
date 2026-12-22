@@ -311,7 +311,7 @@
   <main>
     <section class="page active" id="strategies">
       
-      <div class="card"><div class="filters"><select class="control" id="typeFilter" onchange="filterByType(this.value)"><option value="">全部预警类型</option><option>冷却水温高</option><option>离线</option><option>危险驾驶报警</option><option>主动安全报警</option><option>设备未报备工作</option><option>电子围栏报警</option><option>油耗异常</option><option>停车提示</option><option>故障码</option></select><select class="control" id="lvlFilter" onchange="doQuery(this)"><option value="">全部预警等级</option><option value="高风险">高风险</option><option value="中风险">中风险</option><option value="低风险">低风险</option><option value="提示">提示</option></select><input class="control search" id="kwName" placeholder="事件名称" onkeydown="if(event.key==='Enter')doQuery(this)"/><span class="spacer"></span><button class="btn primary" onclick="doQuery(this)">查询</button><button class="btn" onclick="resetQuery()">重置</button></div><div class="table-wrap"><table class="table"><thead><tr><th>预警类型</th><th>预警事件</th><th>风险等级</th><th>预警说明</th><th>状态</th><th>操作</th></tr></thead><tbody>
+      <div class="card"><div class="filters"><select class="control" id="typeFilter" onchange="filterByType(this.value)"><option value="">全部预警类型</option><option>冷却水温高</option><option>离线</option><option>危险驾驶报警</option><option>主动安全报警</option><option>设备未报备工作</option><option>电子围栏报警</option><option>油耗异常</option><option>停车提示</option><option>故障码</option></select><select class="control" id="lvlFilter" onchange="doQuery(this)"><option value="">全部预警等级</option><option value="高风险">高风险</option><option value="中风险">中风险</option><option value="低风险">低风险</option><option value="提示">提示</option></select><input class="control search" id="kwName" placeholder="事件名称" onkeydown="if(event.key==='Enter')doQuery(this)"/><span class="spacer"></span><button class="btn primary" onclick="doQuery(this)">查询</button><button class="btn" onclick="resetQuery()">重置</button></div><div class="table-wrap"><table class="table"><thead><tr><th>预警类型</th><th>预警事件</th><th>预警等级</th><th>预警说明</th><th>状态</th><th>操作</th></tr></thead><tbody>
           <tr class="type-row" data-type="冷却水温高"><td colspan="4"><div class="pt-head"><span class="pt-caret" onclick="toggleType(this)"></span><span class="pt-name">冷却水温高</span></div></td><td class="type-sw-cell"><span class="pt-sw" onclick="toggleTypeAll(this)"><span class="switch on"></span><span class="pt-txt">已开启</span></span></td><td><button class="btn link" onclick="openTypeCfg(this)">配置</button></td></tr>
           <tr class="ev-row" data-desc="冷却液温度持续超过设定阈值" data-cfgs='[["挖掘机", "70 ℃"], ["装载机", "75 ℃"]]' data-cat="设备异常" data-type="冷却水温高" data-on="1"><td class="ptype-col"></td><td class="ev-name" title="冷却水温高">冷却水温高</td><td class="lv-col"><span class="tag high">高风险</span></td><td class="desc-col" title="冷却液温度持续超过设定阈值"><span class="cell-ell" style="max-width:180px">冷却液温度持续超过设定阈值</span></td><td class="st-col"><span class="st-toggle" onclick="toggleEvt(this)"><span class="switch on"></span><span class="st-txt">开启</span></span></td><td><button class="btn link" onclick="openEvCfg(this)">配置</button></td></tr>
           <tr class="ev-row" data-desc="液压系统油温异常升高" data-cfgs='[["挖掘机", "80 ℃"]]' data-cat="设备异常" data-type="冷却水温高" data-on="1"><td class="ptype-col"></td><td class="ev-name" title="液压油温度高">液压油温度高</td><td class="lv-col"><span class="tag mid">中风险</span></td><td class="desc-col" title="液压系统油温异常升高"><span class="cell-ell" style="max-width:180px">液压系统油温异常升高</span></td><td class="st-col"><span class="st-toggle" onclick="toggleEvt(this)"><span class="switch on"></span><span class="st-txt">开启</span></span></td><td><button class="btn link" onclick="openEvCfg(this)">配置</button></td></tr>
@@ -501,6 +501,7 @@ function filterByType(type){
     var txt = tr.querySelector('.st-txt');
     if (txt) txt.textContent = on ? '开启' : '关闭';
     syncTypeStates();
+    syncCategoryOffStorage();
   }
 
   var EV_META = {"冷却水温高": {"cat": "设备异常", "type": "冷却水温高", "lv": "高风险"}, "液压油温度高": {"cat": "设备异常", "type": "冷却水温高", "lv": "中风险"}, "设备离线": {"cat": "设备异常", "type": "离线", "lv": "中风险"}, "数据上报超时": {"cat": "设备异常", "type": "离线", "lv": "低风险"}, "下车危险驾驶报警": {"cat": "作业安全", "type": "危险驾驶报警", "lv": "高风险"}, "急加速报警": {"cat": "作业安全", "type": "危险驾驶报警", "lv": "高风险"}, "急刹车报警": {"cat": "作业安全", "type": "危险驾驶报警", "lv": "高风险"}, "主动安全报警": {"cat": "作业安全", "type": "主动安全报警", "lv": "中风险"}, "疲劳驾驶报警": {"cat": "作业安全", "type": "主动安全报警", "lv": "中风险"}, "设备未报备工作": {"cat": "作业安全", "type": "设备未报备工作", "lv": "中风险"}, "电子围栏报警": {"cat": "位置", "type": "电子围栏报警", "lv": "中风险"}, "驶入禁行区": {"cat": "位置", "type": "电子围栏报警", "lv": "低风险"}, "油耗异常": {"cat": "燃油", "type": "油耗异常", "lv": "低风险"}, "燃油液位偏低": {"cat": "燃油", "type": "油耗异常", "lv": "低风险"}, "停车提示": {"cat": "提示", "type": "停车提示", "lv": "提示"}, "油水分离器故障（P197）": {"cat": "故障码", "type": "故障码", "lv": "高风险"}, "机油压力过低（P013）": {"cat": "故障码", "type": "故障码", "lv": "高风险"}};
@@ -732,6 +733,7 @@ function resetQuery(){
       r.setAttribute('data-on', on ? '1' : '0');
     });
     syncTypeStates();
+    syncCategoryOffStorage();
     toast(on ? '已开启该分类下全部预警' : '已关闭该分类下全部预警');
   }
 
@@ -751,6 +753,48 @@ function resetQuery(){
       }
       if (txt) txt.textContent = on + ' / ' + total;
     });
+  }
+
+  /* ===== 与预警中心「不再接收」联动：刷新重置，sessionStorage 一次性传递 ===== */
+  function applyCategoryOffFromStorage(){
+    var saved = {};
+    try {
+      saved = JSON.parse(sessionStorage.getItem('warnCategoryOff') || '{}');
+      sessionStorage.removeItem('warnCategoryOff');
+    } catch (e) {}
+    var cats = Object.keys(saved).filter(function(k){ return saved[k]; });
+    if (!cats.length) return;
+    document.querySelectorAll('table tbody tr.type-row').forEach(function(tr){
+      var type = tr.getAttribute('data-type') || '';
+      var rows = document.querySelectorAll('table tbody tr.ev-row[data-type="' + type + '"]');
+      if (!rows.length) return;
+      var hit = false;
+      rows.forEach(function(r){ if (cats.indexOf(r.getAttribute('data-cat')) > -1) hit = true; });
+      if (!hit) return;
+      rows.forEach(function(r){
+        var sw = r.querySelector('.st-col .switch'); if (sw) sw.classList.remove('on');
+        var txt = r.querySelector('.st-col .st-txt'); if (txt) txt.textContent = '关闭';
+        r.setAttribute('data-on', '0');
+      });
+    });
+    syncTypeStates();
+  }
+  function syncCategoryOffStorage(){
+    try {
+      var saved = JSON.parse(sessionStorage.getItem('warnCategoryOff') || '{}');
+      var cats = {};
+      document.querySelectorAll('table tbody tr.ev-row').forEach(function(r){
+        var c = r.getAttribute('data-cat'); if (!c) return;
+        if (!cats[c]) cats[c] = { total:0, off:0 };
+        cats[c].total++;
+        if (r.getAttribute('data-on') === '0') cats[c].off++;
+      });
+      Object.keys(cats).forEach(function(c){
+        if (cats[c].total && cats[c].off === cats[c].total) saved[c] = true;
+        else delete saved[c];
+      });
+      sessionStorage.setItem('warnCategoryOff', JSON.stringify(saved));
+    } catch (e) {}
   }
 
   function openTypeCfg(btn){
@@ -794,6 +838,7 @@ function resetQuery(){
     });
   }
 
+  applyCategoryOffFromStorage();
   syncTypeCfgBtn();
   syncTypeStates();
 
