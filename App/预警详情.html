@@ -5,246 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>预警详情</title>
 <style>
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body {
-    width: 100%;
-    min-height: 100vh;
-    background: #dfe2e6;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    color: #333333;
-    -webkit-font-smoothing: antialiased;
+    width:100%; min-height:100vh; background:#ffffff;
+    font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color:#333333; -webkit-font-smoothing:antialiased;
   }
-
   .page-container {
-    width: 100%;
-    max-width: 414px;
-    margin: 0 auto;
-    background: #f2f3f5;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    width:100%; max-width:414px; margin:0 auto; background:#ffffff;
+    min-height:100vh; display:flex; flex-direction:column; overflow:hidden;
   }
 
   /* ===== 状态栏 ===== */
   .status-bar {
-    height: 34px;
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 16px;
-    flex-shrink: 0;
+    height:34px; background:#ffffff; display:flex; align-items:center;
+    justify-content:space-between; padding:0 16px; flex-shrink:0;
   }
-
-  .sb-time {
-    font-size: 14px;
-    font-weight: 600;
-    color: #111111;
-    letter-spacing: 0.3px;
-  }
-
-  .sb-right {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-
-  .sb-battery {
-    width: 22px;
-    height: 11px;
-    border: 1px solid #111111;
-    border-radius: 3px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    padding: 1.5px;
-  }
-
-  .sb-battery::after {
-    content: '';
-    position: absolute;
-    right: -3px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 2px;
-    height: 4px;
-    background: #111111;
-    border-radius: 0 1px 1px 0;
-  }
-
-  .sb-battery i {
-    display: block;
-    width: 72%;
-    height: 100%;
-    background: #111111;
-    border-radius: 1px;
-  }
+  .sb-time { font-size:14px; font-weight:600; color:#111111; letter-spacing:.3px; }
+  .sb-right { display:flex; align-items:center; gap:5px; }
+  .sb-battery { width:22px; height:11px; border:1px solid #111111; border-radius:3px; position:relative; display:flex; align-items:center; padding:1.5px; }
+  .sb-battery::after { content:''; position:absolute; right:-3px; top:50%; transform:translateY(-50%); width:2px; height:4px; background:#111111; border-radius:0 1px 1px 0; }
+  .sb-battery i { display:block; width:72%; height:100%; background:#111111; border-radius:1px; }
 
   /* ===== 导航栏 ===== */
   .nav-bar {
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 16px 12px 6px;
-    flex-shrink: 0;
+    background:#ffffff; display:flex; align-items:center; gap:4px;
+    padding:4px 16px 12px 6px; flex-shrink:0;
   }
-
-  .nav-back {
-    width: 34px;
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
-  .nav-back:active { opacity: 0.5; }
-
+  .nav-back { width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; margin-top:2px; }
+  .nav-back:active { opacity:.5; }
   .nav-title {
-    font-size: 21px;
-    font-weight: 700;
-    color: #111111;
-    line-height: 1.25;
-    letter-spacing: 0.2px;
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size:20px; font-weight:700; color:#111111; line-height:1.25;
+    flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
 
-  /* ===== 内容区 ===== */
-  .content {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 16px 16px 32px;
+  /* ===== 内容 ===== */
+  .content { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 16px 32px; }
+  .card { background:#ffffff; border:1px solid #eef1f5; border-radius:12px; padding:16px 16px 14px; }
+
+  .card-title { font-size:18px; font-weight:700; color:#111111; line-height:1.35; padding-bottom:12px; }
+  .line { font-size:14px; color:#333333; line-height:1.6; padding-bottom:8px; }
+  .line .k { color:#333333; }
+  .line .v { color:#333333; }
+
+  /* ===== 解决方案 ===== */
+  .solution-head { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:700; color:#2e9e5b; margin-top:10px; }
+  .solution-head .ico { width:20px; height:20px; border-radius:50%; background:#2e9e5b; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .solution-body { margin-top:10px; font-size:14px; color:#333333; line-height:1.75; }
+  .solution-body.is-collapsed { display:none; }
+  .solution-toggle {
+    width:100%; border:0; background:transparent; margin-top:12px; padding:6px 0 0;
+    color:#8a94a2; font-family:inherit; font-size:13px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:4px;
   }
 
-  .detail-card {
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 20px 18px 8px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
-  }
-
-  .detail-title {
-    font-size: 20px;
-    font-weight: 700;
-    color: #111111;
-    line-height: 1.4;
-    word-break: break-word;
-  }
-
-  .detail-meta {
-    margin-top: 10px;
-    font-size: 14px;
-    color: #666666;
-    line-height: 1.7;
-  }
-
-  .detail-meta span {
-    display: block;
-  }
-
-  .solution {
-    margin-top: 18px;
-  }
-
-  .solution-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #2e9e5b;
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-
-  .solution-head svg {
-    flex-shrink: 0;
-  }
-
-  .solution-body {
-    margin-top: 12px;
-    color: #333333;
-    font-size: 15px;
-    line-height: 1.75;
-  }
-
-  .solution-list {
-    list-style: none;
-    counter-reset: step;
-    margin: 0;
-    padding: 0;
-  }
-
-  .solution-list li {
-    position: relative;
-    padding-left: 22px;
-    margin-bottom: 8px;
-    word-break: break-word;
-  }
-
-  .solution-list li:last-child {
-    margin-bottom: 0;
-  }
-
-  .solution-list li::before {
-    counter-increment: step;
-    content: counter(step) ".";
-    position: absolute;
-    left: 0;
-    top: 0;
-    color: #333333;
-    font-weight: 500;
-  }
-
-  .solution-note {
-    margin-top: 12px;
-    word-break: break-word;
-  }
-
-  .toggle {
-    width: 100%;
-    border: 0;
-    background: transparent;
-    color: #666666;
-    font-family: inherit;
-    font-size: 14px;
-    line-height: 1.4;
-    padding: 18px 0 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    cursor: pointer;
-  }
-
-  .toggle:active { opacity: 0.55; }
-
-  .toggle svg {
-    transition: transform 0.2s ease;
-  }
-
-  .toggle.is-collapsed svg {
-    transform: rotate(180deg);
-  }
-
-  .solution-body.is-collapsed {
-    display: none;
-  }
+  .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%) translateY(12px); background:rgba(0,0,0,.78); color:#fff; font-size:13.5px; padding:9px 16px; border-radius:8px; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; z-index:400; max-width:80%; text-align:center; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -252,7 +68,7 @@
 
   <!-- 状态栏 -->
   <div class="status-bar">
-    <span class="sb-time">16:39</span>
+    <span class="sb-time">15:38</span>
     <span class="sb-right">
       <svg width="15" height="11" viewBox="0 0 15 11" fill="#111111">
         <rect x="0" y="7" width="2.6" height="4" rx="0.6"></rect>
@@ -268,78 +84,85 @@
   <!-- 导航栏 -->
   <div class="nav-bar">
     <div class="nav-back" onclick="goBack()" role="button" aria-label="返回">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
     </div>
-    <div class="nav-title" id="deviceTitle">SY005NCD13058</div>
+    <div class="nav-title" id="devTitle">STEQY18208329128</div>
   </div>
 
-  <!-- 详情 -->
   <div class="content">
-    <div class="detail-card">
-      <div class="detail-title">机油压力过低</div>
-      <div class="detail-meta">
-        <span>故障编码P013</span>
-        <span>首次发生时间2026-12-02 16:12:45</span>
+    <!-- 预警详情卡片 -->
+    <div class="card">
+      <div class="card-title" id="faultName">PTC IGBT超温</div>
+      <div class="line"><span class="k">故障编码</span><span class="v" id="faultCode">52055416</span></div>
+      <div class="line"><span class="k">首次发生时间</span><span class="v" id="firstTime">12-21 06:00</span></div>
+
+      <div class="solution-head">
+        <span class="ico">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+        解决方案
       </div>
-
-      <div class="solution">
-        <div class="solution-head">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" fill="#2e9e5b"></circle>
-            <path d="M7.5 12.4 10.4 15.3 16.8 8.9" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
-          </svg>
-          <span>解决方案</span>
-        </div>
-
-        <div class="solution-body" id="solutionBody">
-          <ol class="solution-list">
-            <li>首先要检查机油泵密封表面是否存在裂纹、磨损等现象，齿轮啮合是否灵活自如</li>
-            <li>更换机油滤清器</li>
-            <li>检修回油阀</li>
-            <li>卸下机油散热器焊修，经压力检验合格后才可装机</li>
-            <li>磨修曲轴，选配相应尺寸的轴瓦，使其配合间隙恢复到正常的技术标准</li>
-          </ol>
-          <p class="solution-note">以SY135国四为例，检查导线425、410及438</p>
-        </div>
-
-        <button class="toggle" id="toggleBtn" type="button" aria-expanded="true" aria-controls="solutionBody" onclick="toggleSolution()">
-          <span class="toggle-text">收起</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="6 15 12 9 18 15"></polyline>
-          </svg>
-        </button>
-      </div>
+      <div class="solution-body" id="solutionBody">1.检查PTC 是否干烧：不开启暖风空调时，触摸PTC 本体是否在自行加热？&nbsp;&nbsp;2.检查防冻液是否充足？&nbsp;&nbsp;3.开启暖风时水泵是否运转？</div>
+      <button class="solution-toggle" type="button" id="solutionToggle" onclick="toggleSolution()"><span id="solutionToggleText">收起</span><span id="solutionToggleIcon">⌃</span></button>
     </div>
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
+  /* 各预警事件的排故方案（演示数据）：未命中时回落到 PTC 方案 */
+  var SOLUTIONS = {
+    '长时间怠速': { code:'20001', text:'1.确认司机是否存在长时间怠速作业，检查作业规范执行情况。\n2.在预警参数设置中调整怠速超时阈值。\n3.结合油耗与工时数据排查是否存在异常怠速。' },
+    '高水温': { code:'10010', text:'1.检查冷却液液位是否充足，必要时补充冷却液。\n2.检查散热器与风扇是否被堵塞，清理散热通道。\n3.检查水泵与节温器是否工作正常。' },
+    '主动安全报警': { code:'10323', text:'1.确认报警区域的作业环境与安全防护措施。\n2.检查主动安全传感器（雷达/摄像头）是否被遮挡或脏污。\n3.复核预警区域的敏感度参数设置。' },
+    '电子围栏报警': { code:'10324', text:'1.核对围栏坐标与现场实际作业范围是否一致。\n2.确认设备当天的作业任务与授权区域是否匹配。\n3.如为误报，可调整围栏边界或临时关闭该围栏。' },
+    '机油压力过低（P013）': { code:'P013', text:'1.立即停机检查机油液位是否不足，低于下限需补加机油。\n2.检查机油滤清器是否堵塞，必要时更换。\n3.排查机油泵与管路是否泄漏。' },
+    '胎压异常': { code:'TP001', text:'1.检查轮胎胎压是否低于设定阈值。\n2.检查轮胎有无扎钉、慢漏气或异常磨损。\n3.检查胎压传感器工作状态。' },
+    '电池电量过低': { code:'BAT001', text:'1.确认动力电池剩余电量是否低于作业所需电量。\n2.安排补电或换电，避免亏电停机。\n3.检查电池管理系统是否上报异常。' },
+    '举升机构异常': { code:'LIFT001', text:'1.检查举升油缸是否渗油、油量是否充足。\n2.检查举升限位开关与行程传感器是否正常。\n3.异常时停止举升作业并安排检修。' },
+    '保养即将到期': { code:'MNT001', text:'1.按保养计划提前安排保养，避免到期停机。\n2.核对保养工单与历史保养记录。\n3.联系服务经理确认上门保养时间。' },
+    'PTC IGBT超温': { code:'52055416', text:'1.检查PTC 是否干烧：不开启暖风空调时，触摸PTC 本体是否在自行加热？\n2.检查防冻液是否充足？\n3.开启暖风时水泵是否运转？' }
+  };
+
+  /* 演示数据：可通过 URL 参数覆盖 dev / evt / code / time */
   var params = new URLSearchParams(window.location.search);
-  var dev = params.get('dev');
+  var devParam  = params.get('dev')  || 'STEQY18208329128';
+  var evtParam  = params.get('evt')  || 'PTC IGBT超温';
+  var solution  = SOLUTIONS[evtParam] || SOLUTIONS['PTC IGBT超温'];
+  var codeParam = params.get('code') || solution.code;
+  var timeParam = params.get('time') || '12-21 06:00';
 
-  if (dev) {
-    document.getElementById('deviceTitle').textContent = dev;
-    document.title = dev + ' - 预警详情';
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+  function renderDetail(){
+    document.getElementById('devTitle').textContent = devParam;
+    document.getElementById('faultName').textContent = evtParam;
+    document.getElementById('faultCode').textContent = codeParam;
+    document.getElementById('firstTime').textContent = timeParam;
+    document.getElementById('solutionBody').innerHTML = esc(solution.text).replace(/\n/g, '<br>');
+    document.title = evtParam + ' - 预警详情';
   }
+  renderDetail();
 
-  function goBack() {
-    if (document.referrer && window.history.length > 1) {
-      window.history.back();
-      return;
-    }
-    window.location.href = '设备预警.html';
-  }
-
-  function toggleSolution() {
+  function toggleSolution(){
     var body = document.getElementById('solutionBody');
-    var btn = document.getElementById('toggleBtn');
+    var text = document.getElementById('solutionToggleText');
+    var icon = document.getElementById('solutionToggleIcon');
     var collapsed = body.classList.toggle('is-collapsed');
+    text.textContent = collapsed ? '展开' : '收起';
+    icon.textContent = collapsed ? '⌄' : '⌃';
+  }
 
-    btn.classList.toggle('is-collapsed', collapsed);
-    btn.setAttribute('aria-expanded', String(!collapsed));
-    btn.querySelector('.toggle-text').textContent = collapsed ? '展开' : '收起';
+  function goBack(){
+    if (window.history.length > 1){ window.history.back(); return; }
+    window.location.href = '预警列表.html';
+  }
+
+  function toast(msg){
+    var t = document.getElementById('toast'); if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tid); t._tid = setTimeout(function(){ t.classList.remove('show'); }, 1800);
   }
 </script>
 </body>

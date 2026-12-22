@@ -202,7 +202,7 @@
 
   .category-state.is-on { color: #1a9c5b; }
   .category-state.is-off { color: #8c8c8c; }
-  .category-state.is-mixed { color: #ed7b0b; }
+  .category-state.is-mixed { color: #6b7280; }
 
   .event-list {
     margin-top: 4px;
@@ -278,7 +278,7 @@
   }
 
   .switch.on {
-    background: #c00000;
+    background: #1890ff;
   }
 
   .switch.on::after {
@@ -286,7 +286,7 @@
   }
 
   .switch.mixed {
-    background: linear-gradient(90deg, #c00000 50%, #d2d2d4 50%);
+    background: linear-gradient(90deg, #1890ff 50%, #d2d2d4 50%);
   }
 
   /* 分类级小开关 */
@@ -424,6 +424,25 @@
     });
   }
 
+  /* 演示状态：刷新重置；分类开关变更写入 sessionStorage 供返回列表页时一次性读取 */
+  function setCategoryOff(name, off){
+    try {
+      var saved = JSON.parse(sessionStorage.getItem('warnCategoryOff') || '{}');
+      if (off) saved[name] = true; else delete saved[name];
+      sessionStorage.setItem('warnCategoryOff', JSON.stringify(saved));
+    } catch (e) {}
+  }
+  function applyStoredCategoryOff(){
+    try {
+      var saved = JSON.parse(sessionStorage.getItem('warnCategoryOff') || '{}');
+      sessionStorage.removeItem('warnCategoryOff');
+      CATEGORIES.forEach(function(cat){
+        if (saved[cat.name]) cat.events.forEach(function(e){ e.on = false; });
+      });
+    } catch (e) {}
+  }
+  applyStoredCategoryOff();
+
   function categoryState(cat) {
     var total = cat.events.length;
     var onCount = cat.events.filter(function (e) { return e.on; }).length;
@@ -497,6 +516,8 @@
     setSwitch(el, on);
     CATEGORIES[ci].events[ei].on = on;
     updateCategory(ci);
+    var allOff = CATEGORIES[ci].events.every(function (e) { return !e.on; });
+    setCategoryOff(CATEGORIES[ci].name, allOff);
     toast(on ? '已开启' : '已关闭');
   }
 
@@ -510,15 +531,16 @@
       setSwitch(sw, target);
     });
     updateCategory(ci);
+    setCategoryOff(cat.name, !target);
     toast(target ? '已开启该分类下全部预警' : '已关闭该分类下全部预警');
   }
 
   function goBack() {
-    if (document.referrer && window.history.length > 1) {
+    if (window.history.length > 1) {
       window.history.back();
       return;
     }
-    window.location.href = '设备预警.html';
+    window.location.href = '预警列表.html';
   }
 
   function toast(msg) {

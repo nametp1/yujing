@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>预警列表</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #dfe2e6;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #333333;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page-container {
+    width: 100%;
+    max-width: 414px;
+    margin: 0 auto;
+    background: #f2f3f5;
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ===== 状态栏 ===== */
+  .status-bar {
+    height: 34px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    flex-shrink: 0;
+  }
+
+  .sb-time {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111111;
+    letter-spacing: 0.3px;
+  }
+
+  .sb-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .sb-battery {
+    width: 22px;
+    height: 11px;
+    border: 1px solid #111111;
+    border-radius: 3px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 1.5px;
+  }
+
+  .sb-battery::after {
+    content: '';
+    position: absolute;
+    right: -3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 4px;
+    background: #111111;
+    border-radius: 0 1px 1px 0;
+  }
+
+  .sb-battery i {
+    display: block;
+    width: 72%;
+    height: 100%;
+    background: #111111;
+    border-radius: 1px;
+  }
+
+  /* ===== 导航栏 ===== */
+  .nav-bar {
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 16px 12px 6px;
+    flex-shrink: 0;
+  }
+
+  .nav-back {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .nav-back:active { opacity: 0.5; }
+
+  .nav-title {
+    font-size: 21px;
+    font-weight: 700;
+    color: #111111;
+    line-height: 1.25;
+    letter-spacing: 0.2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .nav-setting {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .nav-setting:active { opacity: 0.5; }
+
+  .nav-manage { flex-shrink:0; margin-top:2px; padding:0 10px; font-size:14px; color:#1890ff; cursor:pointer; white-space:nowrap; }
+  .nav-manage:active { opacity:.5; }
+  /* ===== 批量管理 ===== */
+  .manage-mode .content { padding-bottom:76px; }
+  .manage-mode .merge-front { padding-left:44px; }
+  .manage-mode .device-right, .manage-mode .merge-more { pointer-events:none; opacity:.5; }
+  .check-box { position:absolute; left:14px; top:16px; width:20px; height:20px; border:1.5px solid #c8cfd8; border-radius:50%; background:#fff; }
+  .check-box.checked { background:#1890ff; border-color:#1890ff; }
+  .check-box.checked::after { content:'✓'; position:absolute; left:5px; top:1px; color:#fff; font-size:13px; font-weight:700; }
+  .manage-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:414px; box-sizing:border-box; display:none; align-items:center; gap:10px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid #f0f1f3; z-index:250; }
+  .manage-bar button { height:38px; border-radius:8px; font-size:14px; font-family:inherit; cursor:pointer; }
+  .manage-bar .mb-all { border:1px solid #d8dde4; background:#fff; color:#555; padding:0 14px; flex-shrink:0; }
+  .manage-bar .mb-ignore { flex:1; border:1px solid #1890ff; background:#fff; color:#1890ff; font-weight:600; padding:0 6px; white-space:nowrap; }
+  .manage-bar .mb-forever { flex:1; border:0; background:#e60012; color:#fff; font-weight:600; padding:0 6px; white-space:nowrap; }
+  .manage-bar .mb-forever.hidden { display:none; }
+  /* 二次确认弹层 */
+  .confirm-mask { position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:400; display:none; align-items:center; justify-content:center; padding:24px; }
+  .confirm-mask.open { display:flex; }
+  .confirm-box { width:100%; max-width:320px; background:#fff; border-radius:14px; padding:22px 20px 16px; text-align:center; }
+  .confirm-title { font-size:17px; font-weight:700; color:#111111; }
+  .confirm-desc { margin-top:10px; font-size:13px; color:#8a94a2; line-height:1.6; }
+  .confirm-actions { display:flex; gap:10px; margin-top:20px; }
+  .confirm-actions button { flex:1; height:40px; border-radius:8px; font-size:14px; font-family:inherit; cursor:pointer; }
+  .confirm-actions .cf-cancel { border:1px solid #e5e9ef; background:#fff; color:#555; }
+  .confirm-actions .cf-ok { border:0; background:#e60012; color:#fff; font-weight:600; }
+
+  /* ===== 内容区 ===== */
+  .content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 0 20px;
+  }
+
+  /* ===== 搜索 ===== */
+  .search-wrap {
+    padding: 2px 16px 12px;
+    background: #ffffff;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    background: #f2f3f5;
+    border-radius: 20px;
+    padding: 0 14px;
+  }
+
+  .search-box svg { flex-shrink: 0; }
+
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 15px;
+    color: #333333;
+    font-family: inherit;
+  }
+
+  .search-box input::placeholder { color: #b0b4ba; }
+
+  /* ===== 筛选行 ===== */
+  .filter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px 12px;
+    background: #ffffff;
+    border-bottom: 1px solid #f0f1f3;
+    overflow-x: auto;
+  }
+
+  /* ===== 预警卡片 ===== */
+  .warn-list {
+    padding: 12px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lv-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-left: 8px;
+  }
+
+  .lv-high   { background: #ffecec; color: #e60012; }
+  .lv-medium { background: #fff7e6; color: #fa8c16; }
+  .lv-low    { background: #fff8e0; color: #d48806; }
+  .lv-info   { background: #e6f7ff; color: #1890ff; }
+  .lv-hint   { background: #f4f5f7; color: #8c8c8c; }
+
+  .empty {
+    padding: 60px 16px;
+    text-align: center;
+    color: #9aa3af;
+    font-size: 14px;
+  }
+
+  /* ===== 底部 Tab 栏 ===== */
+  .tab-bar {
+    height: 58px;
+    background: #ffffff;
+    border-top: 0.5px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding-bottom: 2px;
+  }
+
+  .tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    color: #8c8c8c;
+    font-size: 11px;
+    position: relative;
+  }
+
+  .tab-item svg { display: block; }
+
+  .tab-item.active {
+    color: #1890ff;
+    font-weight: 600;
+  }
+
+  .tab-dot {
+    position: absolute;
+    top: 0;
+    right: 50%;
+    margin-right: -20px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #1890ff;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%) translateY(12px);
+    background: rgba(0, 0, 0, 0.78);
+    color: #fff;
+    font-size: 13.5px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    z-index: 200;
+    max-width: 80%;
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .filter-row::-webkit-scrollbar{display:none}
+  /* ===== 两级合并列表（需求3） ===== */
+  .cat-head{padding:12px 16px 4px;font-size:13px;color:#8c8c8c;font-weight:600}
+  .merge-card{background:#ffffff;border-radius:10px;position:relative;overflow:hidden}
+  .merge-top{display:flex;align-items:center;gap:8px}
+  .merge-evt{font-size:16px;font-weight:600;color:#111;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .merge-cnt{flex-shrink:0;width:18px;height:18px;border-radius:50%;background:#e60012;color:#ffffff;font-size:12px;font-weight:600;line-height:18px;text-align:center}
+  .merge-meta{margin-top:8px;font-size:13px;color:#9aa3af;line-height:1.5}
+  .merge-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:#b0b4ba}
+  .merge-more{color:#c1c6cd;text-decoration:none;cursor:pointer}
+  /* 左滑露出的操作层（需求6） */
+  .merge-front{position:relative;background:#fff;z-index:1;padding:14px 16px;cursor:pointer}
+  /* 下拉筛选：日期 / 通知类型 / 预警等级 */
+  .filter-drop{position:relative;display:inline-flex;align-items:center;flex-shrink:0}
+  .filter-drop select{height:32px;padding:0 30px 0 14px;border:0;border-radius:16px;background:#f5f6f8;font-size:14px;color:#333;font-family:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;outline:none}
+  .filter-drop select.active{background:#e6f7ff;color:#1890ff}
+  .filter-drop svg{position:absolute;right:10px;pointer-events:none}
+  /* ===== 视图切换：预警列表 / 设备 ===== */
+  .view-tabs{display:flex;gap:6px;padding:8px 16px 10px;background:#ffffff;border-bottom:1px solid #f0f1f3}
+  .view-tab{flex:1;height:34px;border:0;border-radius:8px;background:#f5f6f8;font-size:14px;color:#555;font-family:inherit;cursor:pointer}
+  .view-tab.active{background:#e6f7ff;color:#1890ff;font-weight:600}
+  /* 设备列表 */
+  .device-card{background:#ffffff;border-radius:10px;cursor:pointer}
+  .device-card:active{background:#fafafa}
+  .device-id{font-size:15px;font-weight:600;color:#111111;word-break:break-all}
+  .dev-type{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:4px;background:#f2f3f5;color:#8a94a2;font-size:11px;font-weight:500;vertical-align:2px;white-space:nowrap}
+  .device-meta{margin-top:4px;font-size:12px;color:#9aa3af}
+  .device-right{display:flex;align-items:center;flex-shrink:0;margin-left:10px;text-decoration:none;color:inherit}
+  .device-cnt{flex-shrink:0;width:18px;height:18px;border-radius:50%;background:#e60012;color:#ffffff;font-size:12px;font-weight:600;line-height:18px;text-align:center}
+  .device-caret{color:#c1c6cd;margin-left:6px;font-size:18px;line-height:1}
+  /* 设备页：按风险等级统计预警数量 */
+  .device-head{display:flex;align-items:center;justify-content:space-between}
+  .device-levels{margin-top:10px;padding-top:10px;border-top:1px solid #f2f3f5;display:flex;flex-wrap:wrap;gap:8px 14px}
+  .dev-lv{display:inline-flex;align-items:center;gap:6px}
+  .dev-lv .lv-tag{margin-left:0}
+  .lv-num{font-size:13px;font-weight:600;color:#555555;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="page-container">
+
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span class="sb-time">11:23</span>
+    <span class="sb-right">
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="#111111">
+        <rect x="0" y="7" width="2.6" height="4" rx="0.6"></rect>
+        <rect x="4" y="5" width="2.6" height="6" rx="0.6"></rect>
+        <rect x="8" y="2.5" width="2.6" height="8.5" rx="0.6"></rect>
+        <rect x="12" y="0" width="2.6" height="11" rx="0.6"></rect>
+      </svg>
+      <span style="font-size:11px;font-weight:600;color:#111111;">4G</span>
+      <span class="sb-battery"><i></i></span>
+    </span>
+  </div>
+
+  <!-- 导航栏 -->
+  <div class="nav-bar">
+    <div class="nav-back" onclick="goBack()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </div>
+    <div class="nav-title">预警列表</div>
+    <div class="nav-manage" id="navManage" onclick="toggleManageMode()">管理</div>
+    <div class="nav-setting" onclick="goSettings()">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 搜索 -->
+  <div class="search-wrap">
+    <div class="search-box">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b0b4ba" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+      </svg>
+      <input id="kw" placeholder="请输入设备昵称 / 编号 / 故障名称" oninput="renderList()"/>
+    </div>
+  </div>
+
+  <!-- 筛选：日期 / 通知类型 / 预警等级（下拉，默认今日 / 全部类型 / 全部等级） -->
+  <div class="filter-row">
+    <div class="filter-drop">
+      <select id="daySelect" autocomplete="off" onchange="onDayChange(this)"></select>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </div>
+    <div class="filter-drop">
+      <select id="typeSelect" autocomplete="off" onchange="onTypeChange(this)"></select>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </div>
+    <div class="filter-drop">
+      <select id="levelSelect" autocomplete="off" onchange="onLevelChange(this)"></select>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- 视图切换：预警列表 / 设备 -->
+  <div class="view-tabs">
+    <button type="button" class="view-tab active" id="tabList" onclick="switchView('list')">预警事件</button>
+    <button type="button" class="view-tab" id="tabDevice" onclick="switchView('device')">设备</button>
+  </div>
+
+  <!-- 两级合并列表（需求3）/ 设备列表 -->
+  <div class="content">
+    <div class="warn-list" id="list"></div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item" onclick="toast('首页')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+      首页
+    </div>
+    <div class="tab-item" onclick="toast('资产')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.3 7 12 12 20.7 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line></svg>
+      资产
+    </div>
+    <div class="tab-item" onclick="toast('审核')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
+      审核
+    </div>
+    <div class="tab-item active" onclick="toast('我的')">
+      <span class="tab-dot"></span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      我的
+    </div>
+  </div>
+</div>
+
+<div class="manage-bar" id="manageBar">
+  <button type="button" class="mb-all" onclick="selectAll()">全选</button>
+  <button type="button" class="mb-ignore" id="mbOnce" onclick="askIgnore('once')">忽略本次 (<span id="selCount">0</span>)</button>
+  <button type="button" class="mb-forever" id="mbForever" onclick="askIgnore('forever')">不再接收</button>
+</div>
+
+<div class="confirm-mask" id="confirmMask" onclick="if(event.target.id==='confirmMask')closeConfirm()">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirmTitle">确认忽略本次？</div>
+    <div class="confirm-desc" id="confirmDesc"></div>
+    <div class="confirm-actions">
+      <button type="button" class="cf-cancel" onclick="closeConfirm()">取消</button>
+      <button type="button" class="cf-ok" id="confirmOk" onclick="confirmIgnore()">确认忽略</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* 需求1：近7天按日，默认今日（最左） */
+  var DAYS = ['11-18','11-17','11-16','11-15','11-14','11-13','11-12'];
+  /* 筛选下拉：今天显示「今天」，其余显示月日 */
+  var DAY_LABELS = ['今天'].concat(DAYS.slice(1));
+  var curDayIdx = 0;
+
+  /* 需求8：等级筛选；需求3：通知类型筛选 */
+  var LEVELS = ['全部','高风险','中风险','低风险','提示'];
+  var curLevel = '全部';
+  var curType = '全部';
+
+  /* 演示状态：每次刷新重置；跨页跳转时用 sessionStorage 一次性传递 */
+  var IGNORED = {};
+  var categoryOff = {};
+  function syncIgnoredFromStorage(){
+    Object.keys(IGNORED).forEach(function(k){ delete IGNORED[k]; });
+    try {
+      var saved = JSON.parse(sessionStorage.getItem('warnCategoryOff') || '{}');
+      sessionStorage.removeItem('warnCategoryOff');
+      Object.keys(saved).forEach(function(k){
+        if (saved[k]) IGNORED[k] = true;
+      });
+    } catch (e) {}
+  }
+  syncIgnoredFromStorage();
+  function goSettings(){
+    try { sessionStorage.setItem('warnCategoryOff', JSON.stringify(categoryOff)); } catch (e) {}
+    window.location.href = '预警设置.html';
+  }
+
+  /* 需求3：两级合并数据 通知类型 → 预警事件 → 设备时间日志 */
+  var MERGED = [
+    { cat:'设备异常', evt:'长时间怠速', lv:'中风险', desc:'设备怠速时间已超过10分钟，怠速时间较长，请关注。', recent:'11-18 11:23:12', logs:[
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 11:23:12'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 11:23:45'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 11:22:36'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 11:21:05'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 11:20:30'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 11:19:40'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-17 11:22:16'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-16 09:15:20'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-14 14:20:00'}
+    ]},
+    { cat:'设备异常', evt:'高水温', lv:'高风险', desc:'冷却水温过高，请及时检查冷却系统。', recent:'11-18 09:12:40', logs:[
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 10:15:20'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 10:05:45'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 09:50:10'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 09:35:30'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 09:20:55'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 09:12:40'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-17 10:05:12'},
+      {dev:'HSZX2431003462', self:'', t:'11-15 16:30:00'}
+    ]},
+    { cat:'作业安全', evt:'主动安全报警', lv:'高风险', desc:'主动安全系统触发报警，请及时确认。', recent:'11-17 08:45:09', logs:[
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 09:05:20'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 08:50:40'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 08:30:15'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 08:10:05'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 07:50:30'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 08:45:09'},
+      {dev:'HSZX2431003462', self:'', t:'11-17 16:30:00'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-13 10:20:00'}
+    ]},
+    { cat:'位置预警', evt:'电子围栏报警', lv:'中风险', desc:'设备进出电子围栏区域，请核实作业安排。', recent:'11-16 18:05:30', logs:[
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 10:35:20'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 10:20:40'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 10:05:15'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 09:45:50'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 09:30:10'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 18:05:30'},
+      {dev:'HSZX2431003462', self:'', t:'11-17 18:05:30'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-16 08:20:10'}
+    ]},
+    { cat:'设备异常', evt:'胎压异常', lv:'低风险', desc:'轮胎压力低于阈值，请及时检查轮胎与胎压。', recent:'11-18 11:15:20', logs:[
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 10:45:30'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 10:25:10'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 10:10:40'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 11:15:20'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 07:40:12'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 06:55:30'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-17 09:30:10'}
+    ]},
+    { cat:'设备异常', evt:'电池电量过低', lv:'低风险', desc:'动力电池电量低于阈值，请及时充电。', recent:'11-18 10:35:00', logs:[
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 09:55:20'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 09:40:15'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 09:25:40'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 10:35:00'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 10:20:45'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 06:30:20'},
+      {dev:'HSZX2431003462', self:'', t:'11-17 08:10:00'}
+    ]},
+    { cat:'设备异常', evt:'举升机构异常', lv:'中风险', desc:'举升机构动作异常，请检查液压系统。', recent:'11-18 09:05:30', logs:[
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 09:50:30'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 09:35:20'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 09:20:10'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 09:05:25'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 09:05:30'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 08:10:05'},
+      {dev:'HSZX2431003462', self:'', t:'11-17 10:05:00'}
+    ]},
+    { cat:'故障码', evt:'机油压力过低（P013）', lv:'高风险', desc:'故障码预警仅推送通知信息，不提供详情页。', recent:'10-28 07:42:10', logs:[
+      {dev:'SY005NCD13058', self:'', t:'11-18 08:20:15'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 08:05:30'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 07:50:45'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 07:30:20'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 07:15:10'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 07:42:10'},
+      {dev:'SY005NCD13058', self:'', t:'11-16 09:00:00'}
+    ]},
+    { cat:'设备异常', evt:'保养即将到期', lv:'提示', desc:'设备保养即将到期，请提前安排保养计划。', recent:'11-18 11:00:00', logs:[
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 10:30:10'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 10:15:40'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 10:05:20'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 09:50:50'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 09:35:30'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 11:00:00'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-16 08:30:00'}
+    ]}
+  ];
+
+  function lvCls(lv){ return { '高风险':'lv-high','中风险':'lv-medium','低风险':'lv-low','提示':'lv-info' }[lv] || 'lv-hint'; }
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function dayKey(){ return DAYS[curDayIdx]; }
+
+  /* 发生时间：选中「今天」显示时分，选中其它日期显示「月-日 时:分」（不带年份） */
+  function fmtRecent(t){
+    if (!t) return '—';
+    var full, dayKey;
+    var m = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/.exec(t);
+    if (m){
+      full = m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5];
+      dayKey = m[2] + '-' + m[3];
+    } else {
+      var m2 = /^(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/.exec(t);
+      if (!m2) return '—';
+      full = m2[1] + '-' + m2[2] + ' ' + m2[3] + ':' + m2[4];
+      dayKey = m2[1] + '-' + m2[2];
+    }
+    if (curDayIdx === 0 && dayKey === DAYS[0]) return full.slice(-5);
+    return full;
+  }
+
+  function buildFilters(){
+    var daySel = document.getElementById('daySelect');
+    daySel.innerHTML = DAY_LABELS.map(function(d, i){
+      return '<option value="'+DAYS[i]+'"'+(i===curDayIdx?' selected':'')+'>'+d+'</option>';
+    }).join('');
+    daySel.value = DAYS[curDayIdx];
+    daySel.selectedIndex = curDayIdx;
+    var cats = categories();
+    var typeSel = document.getElementById('typeSelect');
+    typeSel.innerHTML = '<option value="全部">全部类型</option>' + cats.map(function(c){
+      return '<option value="'+esc(c)+'">'+esc(c)+'</option>';
+    }).join('');
+    var levelSel = document.getElementById('levelSelect');
+    levelSel.innerHTML = LEVELS.map(function(v){
+      return '<option value="'+esc(v)+'">'+(v==='全部' ? '全部等级' : esc(v))+'</option>';
+    }).join('');
+    typeSel.value = curType;
+    levelSel.value = curLevel;
+    syncFilterActive();
+  }
+  function syncFilterActive(){
+    var t = document.getElementById('typeSelect'), l = document.getElementById('levelSelect');
+    if (t) t.classList.toggle('active', t.value !== '全部');
+    if (l) l.classList.toggle('active', l.value !== '全部');
+  }
+  function onDayChange(sel){
+    var i = DAYS.indexOf(sel.value);
+    if (i < 0) i = 0;
+    curDayIdx = i;
+    renderList();
+  }
+  function onTypeChange(sel){ curType = sel.value; syncFilterActive(); renderList(); }
+  function onLevelChange(sel){ curLevel = sel.value; syncFilterActive(); renderList(); }
+
+  function categories(){
+    var list=[];
+    MERGED.forEach(function(x){ if(list.indexOf(x.cat)<0) list.push(x.cat); });
+    return list;
+  }
+
+  function matchEvent(x, kw){
+    if(!kw) return { hit:true, logs:x.logs };
+    var field = [x.cat,x.evt,x.desc,x.lv].join(' ').toLowerCase();
+    if(field.indexOf(kw) > -1) return { hit:true, logs:x.logs };
+    var devLogs = x.logs.filter(function(l){ return l.dev.toLowerCase().indexOf(kw) > -1; });
+    return { hit: devLogs.length>0, logs: devLogs };
+  }
+
+  function filteredEvents(){
+    var kw = (document.getElementById('kw').value || '').trim().toLowerCase();
+    var day = dayKey();
+    return MERGED.filter(function(x){
+      return !IGNORED[x.cat] && (curType==='全部' || x.cat===curType) && (curLevel==='全部' || x.lv===curLevel);
+    }).map(function(x){
+      var m = matchEvent(x, kw);
+      if(!m.hit) return null;
+      var dayLogs = m.logs.filter(function(l){ return l.t.indexOf(day + ' ') === 0; });
+      /* 时间口径与条数一致：取当前筛选日内的最近发生时间 */
+      var dayRecent = dayLogs.length ? dayLogs.map(function(l){ return l.t; }).sort().pop() : x.recent;
+      return { cat:x.cat, evt:x.evt, lv:x.lv, desc:x.desc, recent:dayRecent, weekCount:m.logs.length, logs:dayLogs };
+    }).filter(function(x){ return x && x.logs.length > 0; });
+  }
+
+  var curView = 'list';
+  function switchView(view){
+    curView = view;
+    document.getElementById('tabList').classList.toggle('active', view === 'list');
+    document.getElementById('tabDevice').classList.toggle('active', view === 'device');
+    syncManageUI();
+    renderList();
+  }
+
+  /* ===== 预警事件的统一展示规则（预警事件视图 / 设备视图 共用） =====
+     1) 等级优先：高风险 → 中风险 → 低风险 → 提示
+     2) 同等级按最近发生时间倒序
+     3) 时间格式统一：月-日 时:分（不带年份）
+     4) 条数口径统一：统计当天该事件的记录条数 */
+  var LV_WEIGHT = { '高风险':0, '中风险':1, '低风险':2, '提示':3 };
+  function sortEvents(list){
+    return list.sort(function(a, b){
+      var wa = LV_WEIGHT[a.lv] == null ? 9 : LV_WEIGHT[a.lv];
+      var wb = LV_WEIGHT[b.lv] == null ? 9 : LV_WEIGHT[b.lv];
+      if (wa !== wb) return wa - wb;
+      return (b.recent || '').localeCompare(a.recent || '');
+    });
+  }
+
+  /* 批量管理：selected 的 key 在事件视图为 evt、设备视图为 dev */
+  var manageMode = false;
+  var selected = {};
+
+  function manageLabel(){ return manageMode ? '完成' : '管理'; }
+  function syncManageUI(){
+    var nav = document.getElementById('navManage');
+    if (nav) nav.textContent = manageLabel();
+    var forever = document.getElementById('mbForever');
+    if (forever) forever.classList.toggle('hidden', curView === 'device');
+  }
+  function toggleManageMode(){
+    manageMode = !manageMode;
+    selected = {};
+    document.getElementById('manageBar').style.display = manageMode ? 'flex' : 'none';
+    document.querySelector('.tab-bar').style.display = manageMode ? 'none' : 'flex';
+    document.body.classList.toggle('manage-mode', manageMode);
+    syncManageUI();
+    updateSelCount();
+    renderList();
+  }
+  function updateSelCount(){
+    var el = document.getElementById('selCount');
+    if (el) el.textContent = Object.keys(selected).filter(function(k){ return selected[k]; }).length;
+  }
+  function selectAll(){
+    var list = curView === 'device' ? Object.keys(deviceWarningMap()) : filteredEvents().map(function(x){ return x.evt; });
+    var allOn = list.every(function(k){ return selected[k]; });
+    selected = {};
+    if (!allOn) list.forEach(function(k){ selected[k] = true; });
+    updateSelCount();
+    renderList();
+  }
+  function markCategoryOff(cats){
+    cats.forEach(function(c){ categoryOff[c] = true; IGNORED[c] = true; });
+  }
+  var pendingScope = null;
+  function askIgnore(scope){
+    var keys = Object.keys(selected).filter(function(k){ return selected[k]; });
+    if (!keys.length){ toast('请先选择要忽略的预警'); return; }
+    pendingScope = scope;
+    var isDev = curView === 'device';
+    document.getElementById('confirmTitle').textContent = scope === 'forever' ? '确认不再接收？' : '确认忽略本次？';
+    document.getElementById('confirmDesc').textContent = scope === 'forever'
+      ? '所选' + (isDev ? '设备' : '预警事件') + '将不再接收通知，同时关闭相关分类的预警开关。'
+      : '所选' + (isDev ? '设备' : '预警事件') + '的当前消息将被忽略，不会影响后续通知。';
+    document.getElementById('confirmMask').classList.add('open');
+  }
+  function closeConfirm(){
+    pendingScope = null;
+    document.getElementById('confirmMask').classList.remove('open');
+  }
+  function confirmIgnore(){
+    var scope = pendingScope;
+    closeConfirm();
+    if (scope) batchIgnore(scope);
+  }
+  function batchIgnore(scope){
+    var keys = Object.keys(selected).filter(function(k){ return selected[k]; });
+    if (!keys.length){ toast('请先选择要忽略的预警'); return; }
+    var removed = [];
+    MERGED.forEach(function(x){
+      for (var i = x.logs.length - 1; i >= 0; i--){
+        var l = x.logs[i];
+        /* 忽略当前消息：该事件/设备在各日期下的全部记录，不再限于当天 */
+        var hit = curView === 'device' ? (keys.indexOf(l.dev) > -1) : (keys.indexOf(x.evt) > -1);
+        if (hit) removed.push({ x:x, log:l, idx:i });
+      }
+    });
+    removed.forEach(function(r){ r.x.logs.splice(r.idx, 1); });
+    if (scope === 'forever' && curView !== 'device'){
+      var cats = [];
+      removed.forEach(function(r){ if (cats.indexOf(r.x.cat) < 0) cats.push(r.x.cat); });
+      markCategoryOff(cats);
+    }
+    toggleManageMode();
+    toast(scope === 'forever' ? '已不再接收所选预警' : '已忽略 '+removed.length+' 条预警');
+  }
+
+  function renderList(){
+    syncIgnoredFromStorage();
+    if (curView === 'device'){ renderDeviceList(); return; }
+    var items = sortEvents(filteredEvents());
+    var box = document.getElementById('list');
+    if(!items.length){
+      box.innerHTML = '<div class="empty">暂无匹配的预警消息</div>';
+      return;
+    }
+    var order = [];
+    items.forEach(function(x){ if(order.indexOf(x.cat)<0) order.push(x.cat); });
+    var html = '';
+    order.forEach(function(cat){
+      var evs = items.filter(function(x){ return x.cat===cat; });
+      html += '<div class="cat-head">'+esc(cat)+'</div>';
+      evs.forEach(function(x){
+        var sorted = x.logs.slice().sort(function(a,b){ return a.t.localeCompare(b.t); });
+        var last = fmtRecent(x.recent || (sorted.length ? sorted[sorted.length-1].t : ''));
+        var linkHtml = x.cat === '故障码'
+          ? '<span class="merge-more" onclick="event.stopPropagation();toast(\'故障码类预警不提供详情页\')">查看详情 ›</span>'
+          : '<a class="merge-more" href="预警通知记录.html?evt='+encodeURIComponent(x.evt)+'&lv='+encodeURIComponent(x.lv)+'&day='+encodeURIComponent(dayKey())+'" onclick="event.stopPropagation()">查看详情 ›</a>';
+        html += '<div class="merge-card">'
+          + '<div class="merge-front" data-evt="'+esc(x.evt)+'" onclick="onCardClick(this)">'
+          +   (manageMode ? '<span class="check-box'+(selected[x.evt]?' checked':'')+'"></span>' : '')
+          +   '<div class="merge-top">'
+          +     '<span class="merge-evt">'+esc(x.evt)+'</span>'
+          +     '<span class="lv-tag '+lvCls(x.lv)+'">'+esc(x.lv)+'</span>'
+          +     '<span class="merge-cnt">'+x.logs.length+'</span>'
+          +   '</div>'
+          +   '<div class="merge-meta">'+esc(x.desc)+'</div>'
+          +   '<div class="merge-foot"><span>'+last+'</span>'+linkHtml+'</div>'
+          + '</div>'
+          + '</div>';
+      });
+    });
+    box.innerHTML = html;
+  }
+
+  /* 设备类型：外部分包 / 自有 / 租赁 / 分包（未标注类型时不显示标签） */
+  var DEV_TYPES = {
+    'HSZX2431003332':'自有',
+    'HSZX2431003462':'租赁',
+    'HRZX2431014148':'分包',
+    'HRZX2431014230':'外部分包'
+  };
+
+  /* 设备维度：按设备聚合，并按风险等级统计该设备的预警数量 */
+  function deviceWarningMap(){
+    var map = {};
+    filteredEvents().forEach(function(x){
+      x.logs.forEach(function(l){
+        if(!map[l.dev]) map[l.dev] = { dev:l.dev, self:'', count:0, levels:{}, type:DEV_TYPES[l.dev] || '' };
+        var d = map[l.dev];
+        d.count++;
+        if(!d.self && l.self) d.self = l.self;
+        var lv = x.lv || '提示';
+        d.levels[lv] = (d.levels[lv] || 0) + 1;
+      });
+    });
+    return map;
+  }
+
+  function renderDeviceList(){
+    var box = document.getElementById('list');
+    var map = deviceWarningMap();
+    var devs = Object.keys(map).map(function(k){ return map[k]; });
+    devs.sort(function(a,b){ return b.count - a.count || a.dev.localeCompare(b.dev); });
+    if(!devs.length){
+      box.innerHTML = '<div class="empty">暂无预警设备</div>';
+      return;
+    }
+    box.innerHTML = devs.map(function(d){
+      var lvHtml = Object.keys(d.levels).sort(function(a, b){
+        var wa = LV_WEIGHT[a] == null ? 9 : LV_WEIGHT[a];
+        var wb = LV_WEIGHT[b] == null ? 9 : LV_WEIGHT[b];
+        return wa - wb;
+      }).map(function(lv){
+        return '<div class="dev-lv">'
+          + '<span class="lv-tag '+lvCls(lv)+'">'+esc(lv)+'</span>'
+          + '<span class="lv-num">'+d.levels[lv]+'</span>'
+        + '</div>';
+      }).join('');
+      var detailHref = '设备预警详情.html?dev=' + encodeURIComponent(d.dev)
+        + '&self=' + encodeURIComponent(d.self || '')
+        + '&day=' + encodeURIComponent(dayKey());
+      return '<div class="merge-card device-card">'
+        + '<div class="merge-front" data-dev="'+esc(d.dev)+'" data-self="'+esc(d.self || '')+'" onclick="onCardClick(this)">'
+        +   (manageMode ? '<span class="check-box'+(selected[d.dev]?' checked':'')+'"></span>' : '')
+        +   '<div class="device-head">'
+        +     '<div><div class="device-id">'+esc(d.dev)+(d.type ? '<span class="dev-type">'+esc(d.type)+'</span>' : '')+'</div>'
+        +     '<div class="device-meta">自编号 '+esc(d.self || '—')+'</div></div>'
+        +     '<a class="device-right" href="'+detailHref+'" onclick="var f=this.closest(\'.merge-front\');if(f&&f._moved){event.preventDefault();return;}event.stopPropagation()" aria-label="查看设备预警详情"><span class="device-cnt">'+d.count+'</span><span class="device-caret">›</span></a>'
+        +   '</div>'
+        +   '<div class="device-levels">'+lvHtml+'</div>'
+        + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function onCardClick(front){
+    if (manageMode){
+      var k = front.getAttribute('data-dev') || front.getAttribute('data-evt');
+      if (k){ selected[k] = !selected[k]; updateSelCount(); renderList(); }
+      return;
+    }
+    var dev = front.getAttribute('data-dev');
+    if (dev){ goDeviceDetail(dev, front.getAttribute('data-self')); return; }
+    goDetail(front.getAttribute('data-evt'));
+  }
+
+  function goDeviceDetail(dev, self){
+    window.location.href = '设备预警详情.html?dev=' + encodeURIComponent(dev)
+      + '&self=' + encodeURIComponent(self || '')
+      + '&day=' + encodeURIComponent(dayKey());
+  }
+
+  /* 需求3：进入预警事件详情页（设备时间日志在详情页展示） */
+  function goDetail(evt){
+    var x = findEvt(evt);
+    if (x && x.cat === '故障码'){
+      toast('故障码类预警不提供详情页');
+      return;
+    }
+    window.location.href = '预警通知记录.html?evt=' + encodeURIComponent(evt) + '&lv=' + encodeURIComponent(x.lv) + '&day=' + encodeURIComponent(dayKey());
+  }
+
+  function goBack(){
+    if(window.history.length > 1){ window.history.back(); return; }
+    toast('返回上一页');
+  }
+
+  function toast(msg){
+    var t=document.getElementById('toast'); if(!t)return;
+    t.textContent=msg; t.classList.add('show');
+    clearTimeout(t._tid); t._tid=setTimeout(function(){t.classList.remove('show');},1800);
+  }
+
+  buildFilters();
+  syncManageUI();
+  renderList();
+  window.addEventListener('pageshow', function(e){
+    if (e.persisted){ syncIgnoredFromStorage(); renderList(); }
+  });
+</script>
+</body>
+</html>
