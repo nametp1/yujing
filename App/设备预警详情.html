@@ -520,6 +520,7 @@
     } else { fallback(); }
     closeShare();
     toast('链接已复制，24 小时后失效');
+    setTimeout(function(){ window.location.href = '分享链接失效.html'; }, 900);
   }
   function shareWhatsApp(){
     closeShare();

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>链接已失效</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body {
+    width:100%; min-height:100vh; background:#dfe2e6;
+    font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color:#333333; -webkit-font-smoothing:antialiased;
+  }
+  .page-container {
+    width:100%; max-width:414px; margin:0 auto; background:#ffffff;
+    min-height:100vh; display:flex; flex-direction:column; overflow:hidden;
+  }
+
+  /* ===== 状态栏 ===== */
+  .status-bar {
+    height:34px; background:#ffffff; display:flex; align-items:center;
+    justify-content:space-between; padding:0 16px; flex-shrink:0;
+  }
+  .sb-time { font-size:14px; font-weight:600; color:#111111; letter-spacing:.3px; }
+  .sb-right { display:flex; align-items:center; gap:5px; }
+  .sb-battery { width:22px; height:11px; border:1px solid #111111; border-radius:3px; position:relative; display:flex; align-items:center; padding:1.5px; }
+  .sb-battery::after { content:''; position:absolute; right:-3px; top:50%; transform:translateY(-50%); width:2px; height:4px; background:#111111; border-radius:0 1px 1px 0; }
+  .sb-battery i { display:block; width:72%; height:100%; background:#111111; border-radius:1px; }
+
+  /* ===== 导航栏 ===== */
+  .nav-bar {
+    height:52px; background:#ffffff; display:flex; align-items:center; justify-content:center;
+    border-bottom:1px solid #f0f2f5; flex-shrink:0;
+  }
+  .nav-title { font-size:17px; font-weight:600; color:#111111; letter-spacing:.2px; }
+
+  /* ===== 内容区 ===== */
+  .content {
+    flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:24px 32px 80px; background:#ffffff;
+  }
+
+  .state-icon {
+    position:relative; width:96px; height:96px; border-radius:50%;
+    background:linear-gradient(180deg,#fff5f5,#ffe9ea);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:26px;
+  }
+  .state-icon svg { width:44px; height:44px; color:#e60012; }
+  .state-icon::after {
+    content:''; position:absolute; right:12px; top:12px; width:20px; height:20px;
+    border-radius:50%; background:#e60012; border:3px solid #ffffff;
+    box-shadow:0 2px 6px rgba(230,0,18,.22);
+  }
+  .state-icon::before {
+    content:'!'; position:absolute; right:20px; top:14px; z-index:1;
+    width:4px; height:10px; color:#ffffff; font-size:13px; font-weight:800; line-height:14px;
+    text-align:center;
+  }
+
+  .state-title { font-size:21px; font-weight:700; color:#111111; line-height:1.35; letter-spacing:.2px; }
+  .state-desc {
+    margin-top:12px; max-width:286px; text-align:center;
+    font-size:14px; color:#8a94a2; line-height:1.75;
+  }
+</style>
+</head>
+<body>
+<div class="page-container">
+
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span class="sb-time">16:42</span>
+    <span class="sb-right">
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="#111111">
+        <rect x="0" y="7" width="2.6" height="4" rx="0.6"></rect>
+        <rect x="4" y="5" width="2.6" height="6" rx="0.6"></rect>
+        <rect x="8" y="2.5" width="2.6" height="8.5" rx="0.6"></rect>
+        <rect x="12" y="0" width="2.6" height="11" rx="0.6"></rect>
+      </svg>
+      <span style="font-size:11px;font-weight:600;color:#111111;">4G</span>
+      <span class="sb-battery"><i></i></span>
+    </span>
+  </div>
+
+  <!-- 导航栏 -->
+  <div class="nav-bar">
+    <div class="nav-title">预警详情</div>
+  </div>
+
+  <!-- 失效提示 -->
+  <div class="content">
+    <div class="state-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+        <line x1="3" y1="3" x2="21" y2="21"></line>
+      </svg>
+    </div>
+
+    <div class="state-title">链接已失效</div>
+    <div class="state-desc">该分享链接已超过 24 小时有效期，无法继续查看预警内容。</div>
+  </div>
+</div>
+</body>
+</html>

@@ -134,32 +134,6 @@
 
   .nav-setting:active { opacity: 0.5; }
 
-  .nav-manage { flex-shrink:0; margin-top:2px; padding:0 10px; font-size:14px; color:#1890ff; cursor:pointer; white-space:nowrap; }
-  .nav-manage:active { opacity:.5; }
-  /* ===== 批量管理 ===== */
-  .manage-mode .content { padding-bottom:76px; }
-  .manage-mode .merge-front { padding-left:44px; }
-  .manage-mode .device-right, .manage-mode .merge-more { pointer-events:none; opacity:.5; }
-  .check-box { position:absolute; left:14px; top:16px; width:20px; height:20px; border:1.5px solid #c8cfd8; border-radius:50%; background:#fff; }
-  .check-box.checked { background:#1890ff; border-color:#1890ff; }
-  .check-box.checked::after { content:'✓'; position:absolute; left:5px; top:1px; color:#fff; font-size:13px; font-weight:700; }
-  .manage-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:414px; box-sizing:border-box; display:none; align-items:center; gap:10px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid #f0f1f3; z-index:250; }
-  .manage-bar button { height:38px; border-radius:8px; font-size:14px; font-family:inherit; cursor:pointer; }
-  .manage-bar .mb-all { border:1px solid #d8dde4; background:#fff; color:#555; padding:0 14px; flex-shrink:0; }
-  .manage-bar .mb-ignore { flex:1; border:1px solid #1890ff; background:#fff; color:#1890ff; font-weight:600; padding:0 6px; white-space:nowrap; }
-  .manage-bar .mb-forever { flex:1; border:0; background:#e60012; color:#fff; font-weight:600; padding:0 6px; white-space:nowrap; }
-  .manage-bar .mb-forever.hidden { display:none; }
-  /* 二次确认弹层 */
-  .confirm-mask { position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:400; display:none; align-items:center; justify-content:center; padding:24px; }
-  .confirm-mask.open { display:flex; }
-  .confirm-box { width:100%; max-width:320px; background:#fff; border-radius:14px; padding:22px 20px 16px; text-align:center; }
-  .confirm-title { font-size:17px; font-weight:700; color:#111111; }
-  .confirm-desc { margin-top:10px; font-size:13px; color:#8a94a2; line-height:1.6; }
-  .confirm-actions { display:flex; gap:10px; margin-top:20px; }
-  .confirm-actions button { flex:1; height:40px; border-radius:8px; font-size:14px; font-family:inherit; cursor:pointer; }
-  .confirm-actions .cf-cancel { border:1px solid #e5e9ef; background:#fff; color:#555; }
-  .confirm-actions .cf-ok { border:0; background:#e60012; color:#fff; font-weight:600; }
-
   /* ===== 内容区 ===== */
   .content {
     flex: 1;
@@ -199,16 +173,27 @@
 
   .search-box input::placeholder { color: #b0b4ba; }
 
-  /* ===== 筛选行 ===== */
-  .filter-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px 12px;
-    background: #ffffff;
-    border-bottom: 1px solid #f0f1f3;
-    overflow-x: auto;
-  }
+  /* 搜索框 + 筛选入口（日期 / 类型 / 等级统一收进筛选半弹窗） */
+  .search-line { display:flex; align-items:center; gap:2px; }
+  .search-line .search-box { flex:1; min-width:0; }
+  .filter-btn { position:relative; flex-shrink:0; display:inline-flex; align-items:center; gap:3px; height:40px; padding:0 5px 0 7px; border:0; background:transparent; color:#1890ff; font-size:15px; font-weight:500; font-family:inherit; cursor:pointer; white-space:nowrap; }
+  .filter-btn:active { opacity:.6; }
+  .filter-btn.on { font-weight:600; }
+  .filter-btn .fb-dot { position:absolute; top:7px; right:-1px; width:6px; height:6px; border-radius:50%; background:#e60012; display:none; }
+  .filter-btn.on .fb-dot { display:block; }
+
+  /* 筛选半弹窗内的分组 / 条件标签 */
+  .f-section { padding:14px 16px 6px; }
+  .f-section + .f-section { border-top:1px solid #f2f3f5; }
+  .f-sec-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .f-sec-title { font-size:13px; font-weight:600; color:#8c8c8c; }
+  .f-sec-sub { max-width:65%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:#9aa3af; }
+  .f-sec-sub.em { color:#1890ff; }
+  .f-chips { display:flex; flex-wrap:wrap; gap:8px; padding-bottom:8px; }
+  .f-chip { height:32px; padding:0 14px; border:0; border-radius:16px; background:#f5f6f8; font-size:14px; color:#333; font-family:inherit; cursor:pointer; white-space:nowrap; }
+  .f-chip.active { background:#e6f7ff; color:#1890ff; font-weight:600; }
+  .f-chip:active { opacity:.75; }
+  .f-section .f-entry { margin-top:2px; }
 
   /* ===== 预警卡片 ===== */
   .warn-list {
@@ -306,7 +291,6 @@
     transform: translateX(-50%) translateY(0);
   }
 
-  .filter-row::-webkit-scrollbar{display:none}
   /* ===== 两级合并列表（需求3） ===== */
   .cat-head{padding:12px 16px 4px;font-size:13px;color:#8c8c8c;font-weight:600}
   .merge-card{background:#ffffff;border-radius:10px;position:relative;overflow:hidden}
@@ -318,11 +302,62 @@
   .merge-more{color:#c1c6cd;text-decoration:none;cursor:pointer}
   /* 左滑露出的操作层（需求6） */
   .merge-front{position:relative;background:#fff;z-index:1;padding:14px 16px;cursor:pointer}
-  /* 下拉筛选：日期 / 通知类型 / 预警等级 */
-  .filter-drop{position:relative;display:inline-flex;align-items:center;flex-shrink:0}
-  .filter-drop select{height:32px;padding:0 30px 0 14px;border:0;border-radius:16px;background:#f5f6f8;font-size:14px;color:#333;font-family:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;outline:none}
-  .filter-drop select.active{background:#e6f7ff;color:#1890ff}
-  .filter-drop svg{position:absolute;right:10px;pointer-events:none}
+  /* ===== 筛选半弹窗（预警时间 / 预警等级 / 预警类型入口） ===== */
+  .type-mask{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+  .type-mask.open{display:flex;animation:maskIn .2s ease}
+  @keyframes maskIn{from{opacity:0}to{opacity:1}}
+  .type-sheet{width:100%;max-width:414px;max-height:84vh;background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:sheetUp .26s cubic-bezier(.2,.8,.3,1)}
+  @keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  /* 预警类型半弹窗层级更高，叠在筛选弹窗之上 */
+  #typeMask{z-index:520}
+  .sheet-head{position:relative;display:flex;align-items:center;justify-content:space-between;height:56px;padding:6px 10px 0;flex-shrink:0}
+  .sheet-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;font-weight:600;color:#111;white-space:nowrap;letter-spacing:.2px}
+  .sheet-icon-btn{width:40px;height:40px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#333;border-radius:50%}
+  .sheet-icon-btn:active{background:#f5f6f8}
+  .sheet-search{margin:2px 18px 8px;height:36px;border-radius:18px;background:#f5f6f8;display:flex;align-items:center;gap:7px;padding:0 12px;flex-shrink:0}
+  .sheet-search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:14px;color:#333;font-family:inherit}
+  .sheet-search input::placeholder{color:#b0b4ba}
+  .type-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .type-body::-webkit-scrollbar{display:none}
+
+  /* 筛选弹窗内的预警类型入口行（显示已选结果，点击进入预警类型弹窗） */
+  .f-type-sec{padding:14px 16px}
+  .f-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:44px;padding:0 10px 0 14px;border:0;border-radius:10px;background:#f5f6f8;font-size:15px;color:#333;font-family:inherit;cursor:pointer;text-align:left}
+  .f-entry:active{background:#eef0f3}
+  .f-entry-val{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .f-entry-val.em{color:#1890ff;font-weight:600}
+  .f-entry svg{flex-shrink:0;color:#b0b4ba}
+
+  /* 预警类型弹窗内的两级列表 */
+  .ty-list{padding:0 18px}
+  .ty-row{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 2px;cursor:pointer;background:#fff;-webkit-tap-highlight-color:transparent;border-bottom:1px solid #f0f1f3}
+  .ty-row:active{background:#fafbfc}
+  .ty-caret{width:24px;height:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#333;transition:transform .2s}
+  .ty-caret.open{transform:rotate(90deg)}
+  .ty-check{position:relative;width:21px;height:21px;border-radius:5px;border:1.5px solid #b9c0ca;background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;transition:background .15s,border-color .15s}
+  .ty-check.on,.ty-check.half{background:#1890ff;border-color:#1890ff}
+  .ty-check.on::after{content:'';width:10px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+  .ty-check.half::after{content:'';width:10px;height:2px;background:#fff;border-radius:1px}
+  .ty-name{flex:1;min-width:0;font-size:16px;color:#1a1a1a;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ty-count{flex-shrink:0;padding:2px 8px;border-radius:10px;font-size:11.5px;line-height:1.45;color:#8a94a2;background:#f4f5f7}
+  .ty-count.em{background:#e6f7ff;color:#1890ff;font-weight:500}
+  .ty-all .ty-name{font-weight:600;color:#111}
+  .ty-group{border-bottom:1px solid #f0f1f3}
+  .ty-group:last-child{border-bottom:0}
+  .ty-group .ty-row{border-bottom:0}
+  .ty-sublist{padding:2px 0 8px 38px;background:#fafbfc}
+  .ty-subrow{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 8px 0 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ty-subrow .ty-check{width:19px;height:19px;border-radius:4px}
+  .ty-subrow .ty-check.on::after{width:9px;height:5px}
+  .ty-subrow .ty-name{font-size:14.5px;color:#555}
+  .ty-subrow:active{background:#f2f4f7}
+  .ty-empty{padding:40px 16px;text-align:center;font-size:13px;color:#9aa3af}
+
+  .sheet-foot{display:flex;gap:12px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #f0f1f3;background:#fff;flex-shrink:0}
+  .sheet-btn{flex:1;height:46px;border-radius:10px;font-size:16px;font-family:inherit;cursor:pointer}
+  .sheet-btn.cancel{background:#f7f8fa;border:1px solid #e9ecf1;color:#333}
+  .sheet-btn.ok{background:linear-gradient(90deg,#1890ff,#45a6ff);border:0;color:#fff;font-weight:600}
+  .sheet-btn:active{opacity:.82}
   /* ===== 视图切换：预警列表 / 设备 ===== */
   .view-tabs{display:flex;gap:6px;padding:8px 16px 10px;background:#ffffff;border-bottom:1px solid #f0f1f3}
   .view-tab{flex:1;height:34px;border:0;border-radius:8px;background:#f5f6f8;font-size:14px;color:#555;font-family:inherit;cursor:pointer}
@@ -336,7 +371,7 @@
   .device-right{display:flex;align-items:center;flex-shrink:0;margin-left:10px;text-decoration:none;color:inherit}
   .device-cnt{flex-shrink:0;width:18px;height:18px;border-radius:50%;background:#e60012;color:#ffffff;font-size:12px;font-weight:600;line-height:18px;text-align:center}
   .device-caret{color:#c1c6cd;margin-left:6px;font-size:18px;line-height:1}
-  /* 设备页：按风险等级统计预警数量 */
+  /* 设备页：按预警等级统计预警数量 */
   .device-head{display:flex;align-items:center;justify-content:space-between}
   .device-levels{margin-top:10px;padding-top:10px;border-top:1px solid #f2f3f5;display:flex;flex-wrap:wrap;gap:8px 14px}
   .dev-lv{display:inline-flex;align-items:center;gap:6px}
@@ -370,8 +405,7 @@
       </svg>
     </div>
     <div class="nav-title">预警列表</div>
-    <div class="nav-manage" id="navManage" onclick="toggleManageMode()">管理</div>
-    <div class="nav-setting" onclick="goSettings()">
+    <div class="nav-setting" onclick="goSettings()" aria-label="预警设置">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -379,30 +413,20 @@
     </div>
   </div>
 
-  <!-- 搜索 -->
+  <!-- 搜索 + 筛选入口（时间 / 类型 / 等级收进筛选半弹窗） -->
   <div class="search-wrap">
-    <div class="search-box">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b0b4ba" stroke-width="2" stroke-linecap="round">
-        <circle cx="11" cy="11" r="7"></circle>
-        <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
-      </svg>
-      <input id="kw" placeholder="请输入设备昵称 / 编号 / 故障名称" oninput="renderList()"/>
-    </div>
-  </div>
-
-  <!-- 筛选：日期 / 通知类型 / 预警等级（下拉，默认今日 / 全部类型 / 全部等级） -->
-  <div class="filter-row">
-    <div class="filter-drop">
-      <select id="daySelect" autocomplete="off" onchange="onDayChange(this)"></select>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-    </div>
-    <div class="filter-drop">
-      <select id="typeSelect" autocomplete="off" onchange="onTypeChange(this)"></select>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-    </div>
-    <div class="filter-drop">
-      <select id="levelSelect" autocomplete="off" onchange="onLevelChange(this)"></select>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    <div class="search-line">
+      <div class="search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b0b4ba" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+        </svg>
+        <input id="kw" placeholder="请输入设备昵称 / 编号 / 故障名称" oninput="renderList()"/>
+      </div>
+      <button type="button" class="filter-btn" id="filterBtn" onclick="openFilterSheet()" aria-label="筛选">
+        <span>筛选</span>
+        <span class="fb-dot"></span>
+      </button>
     </div>
   </div>
 
@@ -438,19 +462,54 @@
   </div>
 </div>
 
-<div class="manage-bar" id="manageBar">
-  <button type="button" class="mb-all" onclick="selectAll()">全选</button>
-  <button type="button" class="mb-ignore" id="mbOnce" onclick="askIgnore('once')">忽略本次 (<span id="selCount">0</span>)</button>
-  <button type="button" class="mb-forever" id="mbForever" onclick="askIgnore('forever')">不再接收</button>
+<!-- 筛选半弹窗：预警时间 / 预警等级 / 预警类型入口 -->
+<div class="type-mask" id="filterMask" onclick="if(event.target.id==='filterMask')closeFilterSheet()">
+  <div class="type-sheet" role="dialog" aria-modal="true" aria-label="筛选">
+    <div class="sheet-head">
+      <span style="width:40px;flex-shrink:0"></span>
+      <div class="sheet-title">筛选</div>
+      <button type="button" class="sheet-icon-btn" onclick="closeFilterSheet()" aria-label="关闭">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="type-body" id="filterBody">
+      <div class="f-section" id="fTimeSec"></div>
+      <div class="f-section" id="fLevelSec"></div>
+      <div class="f-section f-type-sec">
+        <div class="f-sec-head"><span class="f-sec-title">预警类型</span></div>
+        <button type="button" class="f-entry" onclick="openTypeSheet()">
+          <span class="f-entry-val" id="fTypeEntryVal">全部类型</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
+        </button>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="sheet-btn cancel" onclick="resetFilterSheet()">重置</button>
+      <button type="button" class="sheet-btn ok" id="filterConfirm" onclick="confirmFilterSheet()">确认</button>
+    </div>
+  </div>
 </div>
 
-<div class="confirm-mask" id="confirmMask" onclick="if(event.target.id==='confirmMask')closeConfirm()">
-  <div class="confirm-box">
-    <div class="confirm-title" id="confirmTitle">确认忽略本次？</div>
-    <div class="confirm-desc" id="confirmDesc"></div>
-    <div class="confirm-actions">
-      <button type="button" class="cf-cancel" onclick="closeConfirm()">取消</button>
-      <button type="button" class="cf-ok" id="confirmOk" onclick="confirmIgnore()">确认忽略</button>
+<!-- 预警类型半弹窗（独立弹窗，确认后回显到筛选弹窗的「预警类型」行） -->
+<div class="type-mask" id="typeMask" onclick="if(event.target.id==='typeMask')cancelTypeSheet()">
+  <div class="type-sheet" role="dialog" aria-modal="true" aria-label="预警类型">
+    <div class="sheet-head">
+      <button type="button" class="sheet-icon-btn" onclick="cancelTypeSheet()" aria-label="返回">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <div class="sheet-title">预警类型</div>
+      <button type="button" class="sheet-icon-btn" onclick="cancelTypeSheet()" aria-label="关闭">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="sheet-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b0b4ba" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <input id="typeSearch" placeholder="搜索预警类型 / 预警事件" autocomplete="off" oninput="onTypeSearch(this.value)"/>
+    </div>
+    <div class="type-body" id="typeBody"></div>
+    <div class="sheet-foot">
+      <button type="button" class="sheet-btn cancel" onclick="cancelTypeSheet()">取消</button>
+      <button type="button" class="sheet-btn ok" id="typeConfirm" onclick="confirmTypeSelect()">确认</button>
     </div>
   </div>
 </div>
@@ -464,10 +523,18 @@
   var DAY_LABELS = ['今天'].concat(DAYS.slice(1));
   var curDayIdx = 0;
 
-  /* 需求8：等级筛选；需求3：通知类型筛选 */
   var LEVELS = ['全部','高风险','中风险','低风险','提示'];
   var curLevel = '全部';
-  var curType = '全部';
+  /* 类型筛选：已选中的二级预警事件；为空表示「全部类型」 */
+  var selectedEvents = {};
+  /* 筛选半弹窗草稿态（确认后写入上面的实际状态） */
+  var draftDayIdx = 0;
+  var draftLevel = '全部';
+  var draftEvents = {};
+  /* 预警类型弹窗自己的草稿：确认后写回 draftEvents，再回显到筛选弹窗 */
+  var typeDraft = {};
+  var sheetKw = '';
+  var expandedCat = null;
 
   /* 演示状态：每次刷新重置；跨页跳转时用 sessionStorage 一次性传递 */
   var IGNORED = {};
@@ -600,44 +667,288 @@
     return full;
   }
 
-  function buildFilters(){
-    var daySel = document.getElementById('daySelect');
-    daySel.innerHTML = DAY_LABELS.map(function(d, i){
-      return '<option value="'+DAYS[i]+'"'+(i===curDayIdx?' selected':'')+'>'+d+'</option>';
-    }).join('');
-    daySel.value = DAYS[curDayIdx];
-    daySel.selectedIndex = curDayIdx;
-    var cats = categories();
-    var typeSel = document.getElementById('typeSelect');
-    typeSel.innerHTML = '<option value="全部">全部类型</option>' + cats.map(function(c){
-      return '<option value="'+esc(c)+'">'+esc(c)+'</option>';
-    }).join('');
-    var levelSel = document.getElementById('levelSelect');
-    levelSel.innerHTML = LEVELS.map(function(v){
-      return '<option value="'+esc(v)+'">'+(v==='全部' ? '全部等级' : esc(v))+'</option>';
-    }).join('');
-    typeSel.value = curType;
-    levelSel.value = curLevel;
-    syncFilterActive();
+  /* ===== 预警类型：一级分类 → 二级预警事件 ===== */
+  var CAT_ORDER = ['驾驶安全','位置预警','作业安全','设备异常','燃油异常','故障码'];
+  function escJs(s){ return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+  function typeIsAll(){ return !Object.keys(selectedEvents).length; }
+  function typeDraftIsAll(){
+    var all = allEventNames();
+    return all.length > 0 && all.every(function(e){ return typeDraft[e]; });
   }
-  function syncFilterActive(){
-    var t = document.getElementById('typeSelect'), l = document.getElementById('levelSelect');
-    if (t) t.classList.toggle('active', t.value !== '全部');
-    if (l) l.classList.toggle('active', l.value !== '全部');
+
+  /* 按当前可展示数据生成两级结构（已关闭分类不出现） */
+  function typeTree(){
+    var tree = [];
+    MERGED.forEach(function(x){
+      if (IGNORED[x.cat]) return;
+      var g = tree.filter(function(t){ return t.cat === x.cat; })[0];
+      if (!g){ g = { cat:x.cat, evts:[] }; tree.push(g); }
+      if (g.evts.indexOf(x.evt) < 0) g.evts.push(x.evt);
+    });
+    tree.sort(function(a, b){
+      var wa = CAT_ORDER.indexOf(a.cat), wb = CAT_ORDER.indexOf(b.cat);
+      if (wa < 0) wa = 99;
+      if (wb < 0) wb = 99;
+      return wa - wb;
+    });
+    return tree;
   }
-  function onDayChange(sel){
-    var i = DAYS.indexOf(sel.value);
-    if (i < 0) i = 0;
-    curDayIdx = i;
+
+  /* 已选分类被关闭（预警设置）时自动清理 */
+  function pruneTypeSel(){
+    if (typeIsAll()) return;
+    var valid = {};
+    typeTree().forEach(function(g){ g.evts.forEach(function(e){ valid[e] = true; }); });
+    Object.keys(selectedEvents).forEach(function(k){ if (!valid[k]) delete selectedEvents[k]; });
+  }
+
+  function activeFilterCount(){
+    return (curDayIdx !== 0 ? 1 : 0) + (typeIsAll() ? 0 : 1) + (curLevel !== '全部' ? 1 : 0);
+  }
+  function allEventNames(){
+    var arr = [];
+    typeTree().forEach(function(g){ g.evts.forEach(function(e){ arr.push(e); }); });
+    return arr;
+  }
+  /* 类型摘要：未选择 / 全部 / 单个分类 / 单个事件 / 已选 N 项 */
+  function typeSummary(map){
+    var keys = Object.keys(map);
+    if (!keys.length) return '未选择';
+    var total = allEventNames().length;
+    if (total && keys.length === total) return '全部';
+    var catHit = null;
+    typeTree().forEach(function(g){
+      if (catHit) return;
+      if (g.evts.length === keys.length && g.evts.every(function(e){ return map[e]; })) catHit = g.cat;
+    });
+    return catHit || (keys.length === 1 ? keys[0] : '已选 ' + keys.length + ' 项');
+  }
+  /* 筛选按钮：任一条件非默认时高亮并显示红点，悬停展示当前条件 */
+  function renderFilterBtn(){
+    var btn = document.getElementById('filterBtn');
+    if (!btn) return;
+    var n = activeFilterCount();
+    btn.classList.toggle('on', n > 0);
+    if (!n){ btn.title = '筛选'; return; }
+    var parts = [];
+    if (curDayIdx !== 0) parts.push(DAY_LABELS[curDayIdx]);
+    if (!typeIsAll()) parts.push(typeSummary(selectedEvents));
+    if (curLevel !== '全部') parts.push(curLevel);
+    btn.title = parts.join(' / ');
+  }
+
+  /* ----- 筛选半弹窗（时间 / 等级 / 预警类型入口） ----- */
+  function openFilterSheet(){
+    draftDayIdx = curDayIdx;
+    draftLevel = curLevel;
+    draftEvents = {};
+    /* 无特定类型筛选时，草稿默认勾选全部事件（与「全部预警」勾选态一致） */
+    var base = typeIsAll() ? allEventNames() : Object.keys(selectedEvents);
+    base.forEach(function(k){ draftEvents[k] = true; });
+    document.getElementById('filterMask').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    var body = document.getElementById('filterBody');
+    if (body) body.scrollTop = 0;
+    renderFilterSheet();
+  }
+  function closeFilterSheet(){
+    document.getElementById('typeMask').classList.remove('open');
+    document.getElementById('filterMask').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function resetFilterSheet(){
+    draftDayIdx = 0;
+    draftLevel = '全部';
+    draftEvents = {};
+    allEventNames().forEach(function(k){ draftEvents[k] = true; });
+    renderFilterSheet();
+  }
+  function confirmFilterSheet(){
+    var keys = Object.keys(draftEvents);
+    if (!keys.length){ toast('请至少选择一项预警类型'); return; }
+    curDayIdx = draftDayIdx;
+    curLevel = draftLevel;
+    selectedEvents = {};
+    var all = allEventNames();
+    var isAll = all.length > 0 && keys.length === all.length && all.every(function(e){ return draftEvents[e]; });
+    if (!isAll){
+      keys.forEach(function(k){ selectedEvents[k] = true; });
+    }
+    closeFilterSheet();
+    renderFilterBtn();
     renderList();
   }
-  function onTypeChange(sel){ curType = sel.value; syncFilterActive(); renderList(); }
-  function onLevelChange(sel){ curLevel = sel.value; syncFilterActive(); renderList(); }
+  function renderFilterSheet(){
+    renderDraftDays();
+    renderDraftLevels();
+    renderTypeEntry();
+  }
+  /* 预警类型入口行回显：全部类型 / 分类名 / 事件名 / 已选 N 项 / 未选择 */
+  function renderTypeEntry(){
+    var val = document.getElementById('fTypeEntryVal');
+    if (!val) return;
+    var keys = Object.keys(draftEvents);
+    var all = allEventNames();
+    var isAll = all.length > 0 && keys.length === all.length;
+    if (isAll){
+      val.textContent = '全部类型';
+      val.classList.remove('em');
+    } else if (!keys.length){
+      val.textContent = '未选择';
+      val.classList.remove('em');
+    } else {
+      val.textContent = typeSummary(draftEvents);
+      val.classList.add('em');
+    }
+  }
+  function renderDraftDays(){
+    var box = document.getElementById('fTimeSec');
+    if (!box) return;
+    box.innerHTML = '<div class="f-sec-head"><span class="f-sec-title">预警时间</span></div>'
+      + '<div class="f-chips">'
+      + DAY_LABELS.map(function(d, i){
+          return '<button type="button" class="f-chip'+(i === draftDayIdx ? ' active' : '')+'" onclick="pickDraftDay('+i+')">'+esc(d)+'</button>';
+        }).join('')
+      + '</div>';
+  }
+  function pickDraftDay(i){ draftDayIdx = i; renderDraftDays(); }
+  function renderDraftLevels(){
+    var box = document.getElementById('fLevelSec');
+    if (!box) return;
+    box.innerHTML = '<div class="f-sec-head"><span class="f-sec-title">预警等级</span></div>'
+      + '<div class="f-chips">'
+      + LEVELS.map(function(v){
+          var label = v === '全部' ? '全部等级' : v;
+          return '<button type="button" class="f-chip'+(v === draftLevel ? ' active' : '')+'" onclick="pickDraftLevel(\''+escJs(v)+'\')">'+esc(label)+'</button>';
+        }).join('')
+      + '</div>';
+  }
+  function pickDraftLevel(v){ draftLevel = v; renderDraftLevels(); }
+  function onTypeSearch(v){ sheetKw = v || ''; renderTypeList(); }
 
-  function categories(){
-    var list=[];
-    MERGED.forEach(function(x){ if(list.indexOf(x.cat)<0) list.push(x.cat); });
-    return list;
+  /* ----- 预警类型半弹窗（独立弹窗，叠在筛选弹窗上） ----- */
+  function openTypeSheet(){
+    typeDraft = {};
+    Object.keys(draftEvents).forEach(function(k){ typeDraft[k] = true; });
+    sheetKw = '';
+    expandedCat = null;
+    var search = document.getElementById('typeSearch');
+    if (search) search.value = '';
+    /* 仅当前是精确类型选择时，自动展开已选事件所在分类；「全部预警」默认收起 */
+    if (!typeDraftIsAll()){
+      var keys = Object.keys(typeDraft);
+      var tree = typeTree();
+      for (var i = 0; keys.length && i < tree.length; i++){
+        if (tree[i].evts.indexOf(keys[0]) > -1){ expandedCat = tree[i].cat; break; }
+      }
+    }
+    document.getElementById('typeMask').classList.add('open');
+    var body = document.getElementById('typeBody');
+    if (body) body.scrollTop = 0;
+    renderTypeList();
+  }
+  function cancelTypeSheet(){
+    document.getElementById('typeMask').classList.remove('open');
+  }
+  /* 确认后写回筛选弹窗草稿，并回显到筛选弹窗的「预警类型」行 */
+  function confirmTypeSelect(){
+    var keys = Object.keys(typeDraft);
+    if (!keys.length){ toast('请至少选择一项预警类型'); return; }
+    draftEvents = {};
+    keys.forEach(function(k){ draftEvents[k] = true; });
+    cancelTypeSheet();
+    renderTypeEntry();
+  }
+
+  function catSelCount(g){
+    var n = 0;
+    g.evts.forEach(function(e){ if (typeDraft[e]) n++; });
+    return n;
+  }
+  /* 全部预警：全选 / 取消全选 */
+  function toggleAllTypes(){
+    if (typeDraftIsAll()){
+      typeDraft = {};
+    } else {
+      typeDraft = {};
+      allEventNames().forEach(function(e){ typeDraft[e] = true; });
+    }
+    renderTypeList();
+  }
+  /* 一级分类勾选：整类全选 / 取消 */
+  function toggleTypeCat(cat){
+    var g = typeTree().filter(function(x){ return x.cat === cat; })[0];
+    if (!g) return;
+    if (g.evts.every(function(e){ return typeDraft[e]; })){
+      g.evts.forEach(function(e){ delete typeDraft[e]; });
+    } else {
+      g.evts.forEach(function(e){ typeDraft[e] = true; });
+    }
+    renderTypeList();
+  }
+  /* 二级事件勾选 */
+  function toggleTypeEvt(evt){
+    if (typeDraft[evt]) delete typeDraft[evt];
+    else typeDraft[evt] = true;
+    renderTypeList();
+  }
+  function toggleTypeExpand(cat){
+    if (sheetKw) return;
+    expandedCat = expandedCat === cat ? null : cat;
+    renderTypeList();
+  }
+
+  function renderTypeList(){
+    var box = document.getElementById('typeBody');
+    if (!box) return;
+    var st = box.scrollTop;
+    var kw = (sheetKw || '').trim().toLowerCase();
+    var tree = typeTree();
+    var allOn = typeDraftIsAll();
+    var html = '';
+    if (!kw){
+      html += '<div class="ty-row ty-all" onclick="toggleAllTypes()">'
+        + '<span style="width:24px;flex-shrink:0"></span>'
+        + '<span class="ty-check'+(allOn ? ' on' : '')+'"></span>'
+        + '<span class="ty-name">全部预警</span>'
+        + '</div>';
+    }
+    var shown = 0;
+    tree.forEach(function(g){
+      var evts = g.evts;
+      if (kw){
+        var catHit = g.cat.toLowerCase().indexOf(kw) > -1;
+        evts = catHit ? g.evts : g.evts.filter(function(e){ return e.toLowerCase().indexOf(kw) > -1; });
+        if (!evts.length) return;
+      }
+      shown++;
+      var cnt = catSelCount(g);
+      var isOpen = kw ? true : expandedCat === g.cat;
+      var checkCls = cnt === g.evts.length ? ' on' : (cnt > 0 ? ' half' : '');
+      var cntHtml = (cnt > 0 && cnt < g.evts.length)
+        ? '<span class="ty-count em">已选 '+cnt+'/'+g.evts.length+'</span>' : '';
+      html += '<div class="ty-group">'
+        + '<div class="ty-row" onclick="toggleTypeExpand(\''+escJs(g.cat)+'\')">'
+        +   '<span class="ty-caret'+(isOpen ? ' open' : '')+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg></span>'
+        +   '<span class="ty-check'+checkCls+'" onclick="event.stopPropagation();toggleTypeCat(\''+escJs(g.cat)+'\')"></span>'
+        +   '<span class="ty-name">'+esc(g.cat)+'</span>'
+        +   cntHtml
+        + '</div>';
+      if (isOpen){
+        html += '<div class="ty-sublist">';
+        evts.forEach(function(e){
+          var on = !!typeDraft[e];
+          html += '<div class="ty-subrow" onclick="toggleTypeEvt(\''+escJs(e)+'\')">'
+            + '<span class="ty-check'+(on ? ' on' : '')+'"></span>'
+            + '<span class="ty-name">'+esc(e)+'</span>'
+            + '</div>';
+        });
+        html += '</div>';
+      }
+      html += '</div>';
+    });
+    box.innerHTML = shown ? '<div class="ty-list">' + html + '</div>' : '<div class="ty-empty">未找到相关的预警类型或预警事件</div>';
+    box.scrollTop = st;
   }
 
   function matchEvent(x, kw){
@@ -652,7 +963,7 @@
     var kw = (document.getElementById('kw').value || '').trim().toLowerCase();
     var day = dayKey();
     return MERGED.filter(function(x){
-      return !IGNORED[x.cat] && (curType==='全部' || x.cat===curType) && (curLevel==='全部' || x.lv===curLevel);
+      return !IGNORED[x.cat] && (typeIsAll() || !!selectedEvents[x.evt]) && (curLevel==='全部' || x.lv===curLevel);
     }).map(function(x){
       var m = matchEvent(x, kw);
       if(!m.hit) return null;
@@ -668,7 +979,6 @@
     curView = view;
     document.getElementById('tabList').classList.toggle('active', view === 'list');
     document.getElementById('tabDevice').classList.toggle('active', view === 'device');
-    syncManageUI();
     renderList();
   }
 
@@ -687,87 +997,10 @@
     });
   }
 
-  /* 批量管理：selected 的 key 在事件视图为 evt、设备视图为 dev */
-  var manageMode = false;
-  var selected = {};
-
-  function manageLabel(){ return manageMode ? '完成' : '管理'; }
-  function syncManageUI(){
-    var nav = document.getElementById('navManage');
-    if (nav) nav.textContent = manageLabel();
-    var forever = document.getElementById('mbForever');
-    if (forever) forever.classList.toggle('hidden', curView === 'device');
-  }
-  function toggleManageMode(){
-    manageMode = !manageMode;
-    selected = {};
-    document.getElementById('manageBar').style.display = manageMode ? 'flex' : 'none';
-    document.querySelector('.tab-bar').style.display = manageMode ? 'none' : 'flex';
-    document.body.classList.toggle('manage-mode', manageMode);
-    syncManageUI();
-    updateSelCount();
-    renderList();
-  }
-  function updateSelCount(){
-    var el = document.getElementById('selCount');
-    if (el) el.textContent = Object.keys(selected).filter(function(k){ return selected[k]; }).length;
-  }
-  function selectAll(){
-    var list = curView === 'device' ? Object.keys(deviceWarningMap()) : filteredEvents().map(function(x){ return x.evt; });
-    var allOn = list.every(function(k){ return selected[k]; });
-    selected = {};
-    if (!allOn) list.forEach(function(k){ selected[k] = true; });
-    updateSelCount();
-    renderList();
-  }
-  function markCategoryOff(cats){
-    cats.forEach(function(c){ categoryOff[c] = true; IGNORED[c] = true; });
-  }
-  var pendingScope = null;
-  function askIgnore(scope){
-    var keys = Object.keys(selected).filter(function(k){ return selected[k]; });
-    if (!keys.length){ toast('请先选择要忽略的预警'); return; }
-    pendingScope = scope;
-    var isDev = curView === 'device';
-    document.getElementById('confirmTitle').textContent = scope === 'forever' ? '确认不再接收？' : '确认忽略本次？';
-    document.getElementById('confirmDesc').textContent = scope === 'forever'
-      ? '所选' + (isDev ? '设备' : '预警事件') + '将不再接收通知，同时关闭相关分类的预警开关。'
-      : '所选' + (isDev ? '设备' : '预警事件') + '的当前消息将被忽略，不会影响后续通知。';
-    document.getElementById('confirmMask').classList.add('open');
-  }
-  function closeConfirm(){
-    pendingScope = null;
-    document.getElementById('confirmMask').classList.remove('open');
-  }
-  function confirmIgnore(){
-    var scope = pendingScope;
-    closeConfirm();
-    if (scope) batchIgnore(scope);
-  }
-  function batchIgnore(scope){
-    var keys = Object.keys(selected).filter(function(k){ return selected[k]; });
-    if (!keys.length){ toast('请先选择要忽略的预警'); return; }
-    var removed = [];
-    MERGED.forEach(function(x){
-      for (var i = x.logs.length - 1; i >= 0; i--){
-        var l = x.logs[i];
-        /* 忽略当前消息：该事件/设备在各日期下的全部记录，不再限于当天 */
-        var hit = curView === 'device' ? (keys.indexOf(l.dev) > -1) : (keys.indexOf(x.evt) > -1);
-        if (hit) removed.push({ x:x, log:l, idx:i });
-      }
-    });
-    removed.forEach(function(r){ r.x.logs.splice(r.idx, 1); });
-    if (scope === 'forever' && curView !== 'device'){
-      var cats = [];
-      removed.forEach(function(r){ if (cats.indexOf(r.x.cat) < 0) cats.push(r.x.cat); });
-      markCategoryOff(cats);
-    }
-    toggleManageMode();
-    toast(scope === 'forever' ? '已不再接收所选预警' : '已忽略 '+removed.length+' 条预警');
-  }
-
   function renderList(){
     syncIgnoredFromStorage();
+    pruneTypeSel();
+    renderFilterBtn();
     if (curView === 'device'){ renderDeviceList(); return; }
     var items = sortEvents(filteredEvents());
     var box = document.getElementById('list');
@@ -789,7 +1022,6 @@
           : '<a class="merge-more" href="预警通知记录.html?evt='+encodeURIComponent(x.evt)+'&lv='+encodeURIComponent(x.lv)+'&day='+encodeURIComponent(dayKey())+'" onclick="event.stopPropagation()">查看详情 ›</a>';
         html += '<div class="merge-card">'
           + '<div class="merge-front" data-evt="'+esc(x.evt)+'" onclick="onCardClick(this)">'
-          +   (manageMode ? '<span class="check-box'+(selected[x.evt]?' checked':'')+'"></span>' : '')
           +   '<div class="merge-top">'
           +     '<span class="merge-evt">'+esc(x.evt)+'</span>'
           +     '<span class="lv-tag '+lvCls(x.lv)+'">'+esc(x.lv)+'</span>'
@@ -812,7 +1044,7 @@
     'HRZX2431014230':'外部分包'
   };
 
-  /* 设备维度：按设备聚合，并按风险等级统计该设备的预警数量 */
+  /* 设备维度：按设备聚合，并按预警等级统计该设备的预警数量 */
   function deviceWarningMap(){
     var map = {};
     filteredEvents().forEach(function(x){
@@ -853,7 +1085,6 @@
         + '&day=' + encodeURIComponent(dayKey());
       return '<div class="merge-card device-card">'
         + '<div class="merge-front" data-dev="'+esc(d.dev)+'" data-self="'+esc(d.self || '')+'" onclick="onCardClick(this)">'
-        +   (manageMode ? '<span class="check-box'+(selected[d.dev]?' checked':'')+'"></span>' : '')
         +   '<div class="device-head">'
         +     '<div><div class="device-id">'+esc(d.dev)+(d.type ? '<span class="dev-type">'+esc(d.type)+'</span>' : '')+'</div>'
         +     '<div class="device-meta">自编号 '+esc(d.self || '—')+'</div></div>'
@@ -866,11 +1097,6 @@
   }
 
   function onCardClick(front){
-    if (manageMode){
-      var k = front.getAttribute('data-dev') || front.getAttribute('data-evt');
-      if (k){ selected[k] = !selected[k]; updateSelCount(); renderList(); }
-      return;
-    }
     var dev = front.getAttribute('data-dev');
     if (dev){ goDeviceDetail(dev, front.getAttribute('data-self')); return; }
     goDetail(front.getAttribute('data-evt'));
@@ -903,8 +1129,7 @@
     clearTimeout(t._tid); t._tid=setTimeout(function(){t.classList.remove('show');},1800);
   }
 
-  buildFilters();
-  syncManageUI();
+  renderFilterBtn();
   renderList();
   window.addEventListener('pageshow', function(e){
     if (e.persisted){ syncIgnoredFromStorage(); renderList(); }
