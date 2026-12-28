@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>设备预警详情</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body {
+    width:100%; min-height:100vh; background:#dfe2e6;
+    font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color:#333333; -webkit-font-smoothing:antialiased;
+  }
+  .page-container {
+    width:100%; max-width:414px; margin:0 auto; background:#f2f6fb;
+    min-height:100vh; display:flex; flex-direction:column; overflow:hidden;
+  }
+
+  /* ===== 状态栏 / 导航栏 ===== */
+  .status-bar {
+    height:34px; background:#ffffff; display:flex; align-items:center;
+    justify-content:space-between; padding:0 16px; flex-shrink:0;
+  }
+  .sb-time { font-size:14px; font-weight:600; color:#111111; letter-spacing:.3px; }
+  .sb-right { display:flex; align-items:center; gap:5px; }
+  .sb-battery { width:22px; height:11px; border:1px solid #111111; border-radius:3px; position:relative; display:flex; align-items:center; padding:1.5px; }
+  .sb-battery::after { content:''; position:absolute; right:-3px; top:50%; transform:translateY(-50%); width:2px; height:4px; background:#111111; border-radius:0 1px 1px 0; }
+  .sb-battery i { display:block; width:72%; height:100%; background:#111111; border-radius:1px; }
+
+  .nav-bar {
+    background:#ffffff; display:flex; align-items:center; gap:4px;
+    padding:4px 16px 12px 6px; flex-shrink:0; border-bottom:1px solid #f0f2f5;
+  }
+  .nav-back { width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; margin-top:2px; }
+  .nav-back:active { opacity:.5; }
+  .nav-title { font-size:20px; font-weight:700; color:#111111; line-height:1.25; letter-spacing:.2px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .nav-share { width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; margin-top:2px; }
+  .nav-share:active { opacity:.5; }
+  .nav-preview {
+    flex-shrink:0; margin-left:6px; margin-top:2px; height:28px; padding:0 10px;
+    display:inline-flex; align-items:center; border:1px solid #ffd4d6; border-radius:14px;
+    background:#fff1f2; color:#e60012; font-family:inherit; font-size:12px; font-weight:600;
+    white-space:nowrap; cursor:pointer;
+  }
+  .nav-preview:active { opacity:.72; }
+
+  /* ===== 内容 ===== */
+  .content { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 12px 32px; }
+
+  .card { background:#ffffff; border-radius:12px; padding:14px 16px; margin-bottom:12px; box-shadow:0 1px 4px rgba(20,35,55,.03); }
+  .card-title { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:700; color:#111111; padding-bottom:10px; border-bottom:1px solid #f2f3f5; }
+  .card-title .ico { width:20px; height:20px; border-radius:50%; background:#1890ff; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .dev-type-tag { margin-left:auto; display:inline-block; padding:3px 10px; border-radius:11px; background:#eaf3ff; color:#1677ff; font-size:12px; font-weight:600; }
+  .evt-filter-btn { margin-left:auto; max-width:150px; display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border:0; border-radius:12px; background:#eaf3ff; color:#1677ff; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* 事件选择半弹窗（二级分类 + 多选） */
+  .evt-panel { position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:320; display:none; }
+  .evt-panel.open { display:block; }
+  .evt-sheet { position:absolute; left:0; right:0; bottom:0; max-width:414px; margin:0 auto; max-height:72vh; background:#fff; border-radius:16px 16px 0 0; display:flex; flex-direction:column; overflow:hidden; }
+  .evt-sheet-head { padding:16px; border-bottom:1px solid #f0f2f5; font-size:16px; font-weight:700; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
+  .evt-sheet-head button { border:0; background:none; font-size:22px; color:#888; cursor:pointer; line-height:1; }
+  .evt-sheet-body { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 0 6px; }
+  .evt-sheet-body::-webkit-scrollbar { display:none; }
+  .evt-sheet-foot { display:flex; gap:10px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid #f0f2f5; flex-shrink:0; }
+  .evt-btn { flex:1; height:42px; border-radius:8px; font-size:15px; font-family:inherit; cursor:pointer; }
+  .evt-btn.cancel { background:#f5f6f8; border:0; color:#333; }
+  .evt-btn.ok { background:#1677ff; border:0; color:#fff; font-weight:600; }
+  .evt-btn:active { opacity:.82; }
+  .evt-row { display:flex; align-items:center; gap:10px; min-height:52px; padding:0 16px; cursor:pointer; background:#fff; -webkit-tap-highlight-color:transparent; }
+  .evt-row:active { background:#fafbfc; }
+  .evt-row.evt-all { border-bottom:1px solid #f0f1f3; }
+  .evt-row.evt-all .evt-name { font-weight:600; color:#111; }
+  .evt-caret { width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#8a94a2; transition:transform .2s; }
+  .evt-caret.open { transform:rotate(90deg); }
+  .evt-check { position:relative; width:20px; height:20px; border-radius:5px; border:1.5px solid #b9c0ca; background:#fff; flex-shrink:0; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+  .evt-check.on, .evt-check.half { background:#1677ff; border-color:#1677ff; }
+  .evt-check.on::after { content:''; width:10px; height:5px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:rotate(-45deg) translate(1px,-1px); }
+  .evt-check.half::after { content:''; width:10px; height:2px; background:#fff; border-radius:1px; }
+  .evt-name { flex:1; min-width:0; font-size:15px; color:#222; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .evt-count { flex-shrink:0; font-size:12px; color:#1677ff; background:#eaf3ff; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+  .evt-group { border-bottom:1px solid #f3f4f6; }
+  .evt-group:last-child { border-bottom:0; }
+  .evt-sub { padding:2px 0 6px; background:#fafbfc; }
+  .evt-subrow { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 16px 0 46px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .evt-subrow:active { background:#f2f4f7; }
+  .evt-subrow .evt-name { font-size:14px; color:#555; }
+  .evt-subrow .evt-check { width:18px; height:18px; border-radius:4px; }
+  .evt-subrow .evt-check.on::after { width:9px; height:5px; }
+  .evt-empty { padding:28px 16px; text-align:center; font-size:13px; color:#9aa3af; }
+
+  .row { display:flex; align-items:flex-start; gap:12px; padding:11px 0; border-bottom:1px solid #f4f5f7; font-size:14px; }
+  .row:last-child { border-bottom:0; }
+  .row .k { width:84px; flex-shrink:0; color:#9aa3af; }
+  .row .v { flex:1; min-width:0; color:#222222; word-break:break-word; line-height:1.5; }
+  .row .v .link { color:#1677ff; cursor:pointer; white-space:nowrap; margin-left:6px; }
+
+  .lv-tag { display:inline-block; padding:2px 8px; border-radius:9px; font-size:11px; font-weight:600; }
+  .lv-high { background:#ffecec; color:#e60012; }
+  .lv-medium { background:#fff7e6; color:#fa8c16; }
+  .lv-low { background:#fff8e0; color:#d48806; }
+  .lv-info { background:#e6f7ff; color:#1890ff; }
+
+  /* ===== 日期与统计 ===== */
+  .date-line { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .date-select {
+    height:30px; padding:0 20px 0 10px; border:0; border-radius:6px; background:#f0f6ff;
+    font-family:inherit; font-size:13px; font-weight:600; color:#111111; outline:none;
+    appearance:none; -webkit-appearance:none; cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 8px center;
+  }
+  .card-title .count-pill { margin-left:auto; }
+  .count-pill { display:inline-flex; align-items:center; gap:4px; height:26px; padding:0 10px; border-radius:13px; background:#e6f7ff; color:#1890ff; font-size:12px; }
+  .count-pill b { font-size:13px; font-weight:700; }
+
+  /* ===== 设备预警列表 ===== */
+  .warn-list { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+  .warn-card { background:#fafbfc; border:1px solid #eef1f5; border-radius:10px; overflow:hidden; }
+  .warn-head { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid #eef1f5; }
+  .warn-name { flex:1; min-width:0; font-size:15px; font-weight:700; color:#111111; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .warn-count { font-size:12px; color:#9aa3af; }
+  .warn-link { color:#1677ff; font-size:12px; text-decoration:none; white-space:nowrap; }
+  .warn-link:active { opacity:.6; }
+  .occ-group { padding:10px 14px; border-bottom:1px dashed #eef1f5; }
+  .occ-group:last-child { border-bottom:0; }
+  .occ-group-head { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .occ-time { font-size:14px; font-weight:600; color:#111111; }
+  .occ-val { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#9aa3af; white-space:nowrap; }
+  .occ-val b { font-size:13px; font-weight:600; color:#3b4654; }
+  .scroll-load { margin-top:10px; padding:12px 0; text-align:center; color:#8a94a2; font-size:12px; cursor:pointer; }
+  .scroll-load .spinner { display:none; width:13px; height:13px; border:2px solid #d8dde4; border-top-color:#1677ff; border-radius:50%; margin-right:6px; vertical-align:-2px; animation:spin .7s linear infinite; }
+  .scroll-load.loading .spinner { display:inline-block; }
+  .scroll-load.done { color:#b0b8c4; cursor:default; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .empty-logs { padding:34px 16px 38px; text-align:center; color:#9aa3af; cursor:pointer; }
+  .empty-logs svg { width:34px; height:34px; color:#c8cfd8; margin-bottom:10px; }
+  .empty-title { font-size:14px; color:#8a94a2; line-height:1.5; }
+  .empty-tip { margin-top:5px; font-size:12px; color:#b0b8c4; }
+
+  /* ===== 分享面板 ===== */
+  .share-panel { position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:300; display:none; }
+  .share-panel.open { display:block; }
+  .share-sheet { position:absolute; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:414px; box-sizing:border-box; background:#fff; border-radius:16px 16px 0 0; padding-bottom:env(safe-area-inset-bottom); }
+  .share-title { padding:18px 0 6px; text-align:center; font-size:15px; color:#8a94a2; }
+  .share-icons { display:flex; justify-content:center; gap:64px; padding:8px 0 22px; }
+  .share-item { border:0; background:transparent; padding:0; display:flex; flex-direction:column; align-items:center; gap:9px; cursor:pointer; font-family:inherit; }
+  .share-ico { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .share-ico svg { width:26px; height:26px; }
+  .share-ico.copy { background:#2f6bff; color:#fff; }
+  .share-ico.wa { background:#25d366; color:#fff; }
+  .share-label { font-size:13px; color:#555555; }
+  .share-cancel { border-top:1px solid #eef1f5; text-align:center; padding:16px 0; font-size:16px; color:#333333; cursor:pointer; }
+
+  .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%) translateY(12px); background:rgba(0,0,0,.78); color:#fff; font-size:13.5px; padding:9px 16px; border-radius:8px; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; z-index:400; max-width:80%; text-align:center; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="page-container">
+
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span class="sb-time">16:37</span>
+    <span class="sb-right">
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="#111111">
+        <rect x="0" y="7" width="2.6" height="4" rx="0.6"></rect>
+        <rect x="4" y="5" width="2.6" height="6" rx="0.6"></rect>
+        <rect x="8" y="2.5" width="2.6" height="8.5" rx="0.6"></rect>
+        <rect x="12" y="0" width="2.6" height="11" rx="0.6"></rect>
+      </svg>
+      <span style="font-size:11px;font-weight:600;color:#111111;">4G</span>
+      <span class="sb-battery"><i></i></span>
+    </span>
+  </div>
+
+  <!-- 导航栏 -->
+  <div class="nav-bar">
+    <div class="nav-back" onclick="goBack()" role="button" aria-label="返回">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </div>
+    <div class="nav-title">设备预警详情</div>
+    <button type="button" class="nav-preview" onclick="window.location.href='分享链接失效.html'">预览失效效果</button>
+  </div>
+
+  <div class="content">
+    <!-- 设备信息 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="ico">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1-5h10l1 5M7 12V7h10v5"></path><circle cx="7.5" cy="17.5" r="1.5"></circle><circle cx="16.5" cy="17.5" r="1.5"></circle></svg>
+        </span>
+        设备信息
+        <span class="dev-type-tag" id="devTypeTag">自有</span>
+      </div>
+      <div class="row"><span class="k">设备类型</span><span class="v" id="devNameVal">—</span></div>
+      <div class="row"><span class="k">设备编码</span><span class="v"><span id="devCodeVal">—</span> <span class="link" onclick="copyDevCode()">复制</span></span></div>
+      <div class="row"><span class="k">自编号</span><span class="v" id="selfVal">—</span></div>
+    </div>
+
+    <!-- 设备预警记录 -->
+    <div class="card">
+      <div class="card-title">
+        <span class="ico" style="background:#fa8c16;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+        </span>
+        设备预警记录
+        <span class="count-pill">预警记录 <b id="warnCount">0</b> 条</span>
+      </div>
+      <div class="date-line">
+        <select class="date-select" id="daySelect"></select>
+        <button type="button" class="evt-filter-btn" id="evtFilterBtn" onclick="openEvtPanel()">全部事件 ⌄</button>
+      </div>
+      <div class="warn-list" id="warningList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 事件选择半弹窗（二级分类 + 多选） -->
+<div class="evt-panel" id="evtPanel" onclick="if(event.target.id==='evtPanel')closeEvtPanel()">
+  <div class="evt-sheet">
+    <div class="evt-sheet-head"><span>选择通知事件</span><button type="button" onclick="closeEvtPanel()">×</button></div>
+    <div class="evt-sheet-body" id="evtOptions"></div>
+    <div class="evt-sheet-foot">
+      <button type="button" class="evt-btn cancel" onclick="closeEvtPanel()">取消</button>
+      <button type="button" class="evt-btn ok" id="evtConfirm" onclick="confirmEvtPanel()">确认</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* 演示数据：各预警事件的发生记录 */
+  var EVENT_LOGS = {
+    '长时间怠速': [
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 11:23:12', v:'12.5min'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 11:23:45', v:'11.8min'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 11:22:36', v:'10.6min'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 11:21:05', v:'11.5min'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 11:20:30', v:'10.9min'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 11:19:40', v:'10.2min'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-17 11:22:16', v:'13.2min'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-16 09:15:20', v:'15.0min'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-14 14:20:00', v:'12.1min'},
+    ],
+    '高水温': [
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 10:15:20', v:'104℃'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 10:05:45', v:'103℃'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 09:50:10', v:'102℃'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 09:35:30', v:'101℃'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 09:20:55', v:'106℃'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 09:12:40', v:'105℃'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-17 10:05:12', v:'103℃'},
+      {dev:'HSZX2431003462', self:'', t:'11-15 16:30:00', v:'102℃'},
+    ],
+    '主动安全报警': [
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 09:05:20', v:'0.9m'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 08:50:40', v:'1.1m'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 08:30:15', v:'1.2m'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 08:10:05', v:'0.7m'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 07:50:30', v:'0.6m'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 08:45:09', v:'0.8m'},
+      {dev:'HSZX2431003462', self:'', t:'11-17 16:30:00', v:'1.2m'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-13 10:20:00', v:'0.6m'},
+    ],
+    '电子围栏报警': [
+      {dev:'HSZX2431003462', self:'', t:'11-18 18:05:30', v:'150m'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 10:35:20', v:'80m'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 10:20:40', v:'120m'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 10:05:15', v:'90m'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 09:45:50', v:'200m'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 09:30:10', v:'60m'},
+      {dev:'HSZX2431003462', self:'', t:'11-17 18:05:30', v:'150m'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-16 08:20:10', v:'80m'},
+    ],
+    '机油压力过低（P013）': [
+      {dev:'SY005NCD13058', self:'', t:'11-18 08:20:15', v:'0.15MPa'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 08:05:30', v:'0.11MPa'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 07:50:45', v:'0.13MPa'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 07:30:20', v:'0.14MPa'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 07:15:10', v:'0.10MPa'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 07:42:10', v:'0.12MPa'},
+      {dev:'SY005NCD13058', self:'', t:'11-16 09:00:00', v:'0.15MPa'},
+    ],
+    '胎压异常': [
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 10:45:30', v:'0.20MPa'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 10:25:10', v:'0.17MPa'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 10:10:40', v:'0.22MPa'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 11:15:20', v:'0.18MPa'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 07:40:12', v:'0.21MPa'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 06:55:30', v:'0.19MPa'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-17 09:30:10', v:'0.20MPa'},
+    ],
+    '电池电量过低': [
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 09:55:20', v:'20%'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 09:40:15', v:'16%'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 09:25:40', v:'14%'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 10:35:00', v:'18%'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 10:20:45', v:'15%'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 06:30:20', v:'12%'},
+      {dev:'HSZX2431003462', self:'', t:'11-17 08:10:00', v:'20%'},
+    ],
+    '举升机构异常': [
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 09:50:30', v:'4次'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 09:35:20', v:'2次'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 09:20:10', v:'3次'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 09:05:25', v:'1次'},
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 09:05:30', v:'3次'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 08:10:05', v:'2次'},
+      {dev:'HSZX2431003462', self:'', t:'11-17 10:05:00', v:'1次'},
+    ],
+    '保养即将到期': [
+      {dev:'HRZX2431014230', self:'HR-230', t:'11-18 10:30:10', v:'剩余7天'},
+      {dev:'HSZX2431003462', self:'', t:'11-18 10:15:40', v:'剩余3天'},
+      {dev:'HRZX2431014148', self:'EX-148', t:'11-18 10:05:20', v:'剩余6天'},
+      {dev:'SY005NCD13058', self:'', t:'11-18 09:50:50', v:'剩余4天'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 09:35:30', v:'剩余8天'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-18 11:00:00', v:'剩余5天'},
+      {dev:'HSZX2431003332', self:'ZB003', t:'11-16 08:30:00', v:'剩余7天'}
+    ]
+  };
+
+  var EVT_LEVEL = {
+    '长时间怠速':'中风险',
+    '高水温':'高风险',
+    '主动安全报警':'高风险',
+    '电子围栏报警':'中风险',
+    '机油压力过低（P013）':'高风险',
+    '胎压异常':'低风险',
+    '电池电量过低':'低风险',
+    '举升机构异常':'中风险',
+    '保养即将到期':'提示'
+  };
+  var DEV_NAMES = {
+    'HSZX2431003332': '自卸车',
+    'HRZX2431014230': '挖掘机',
+    'HSZX2431003462': '装载机',
+    'HRZX2431014148': '自卸车',
+    'SY005NCD13058': '挖掘机'
+  };
+  var DEV_TYPES = {
+    'HSZX2431003332': '自有',
+    'HRZX2431014230': '外部分包',
+    'HSZX2431003462': '租赁',
+    'HRZX2431014148': '分包',
+    'SY005NCD13058': '自有'
+  };
+  var DEV_SELF = {
+    'HSZX2431003332': 'ZB003',
+    'HRZX2431014230': 'HR-230',
+    'HSZX2431003462': '—',
+    'HRZX2431014148': 'EX-148',
+    'SY005NCD13058': '—'
+  };
+  var DEV_CODES = {
+    'HSZX2431003332': '21ZX1631008736',
+    'HRZX2431014230': '21ZX2431014230',
+    'HSZX2431003462': '21ZX2431003462',
+    'HRZX2431014148': '21ZX2431014148',
+    'SY005NCD13058': 'SY005NCD13058'
+  };
+  var DEFAULT_DEV = 'HSZX2431003332';
+  var ALL_DATES = ['11-18','11-17','11-16','11-15','11-14','11-13','11-12'];
+  var EMPTY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 15h8"/></svg>';
+
+  var params = new URLSearchParams(window.location.search);
+  var devParam = params.get('dev') || DEFAULT_DEV;
+  var selfParam = params.get('self') || DEV_SELF[devParam] || '—';
+  var dayParam = params.get('day') || '11-18';
+  var curDay = ALL_DATES.indexOf(dayParam) > -1 ? dayParam : ALL_DATES[0];
+  /* 事件所属分类（与预警列表统一分类） */
+  var EVT_CAT = {
+    '电子围栏报警':'位置预警',
+    '主动安全报警':'作业安全',
+    '长时间怠速':'设备异常',
+    '高水温':'设备异常',
+    '胎压异常':'设备异常',
+    '电池电量过低':'设备异常',
+    '举升机构异常':'设备异常',
+    '保养即将到期':'设备异常',
+    '机油压力过低（P013）':'故障码'
+  };
+  var CAT_ORDER = ['驾驶安全','位置预警','作业安全','设备异常','燃油异常','故障码'];
+  var allEvtNames = Object.keys(EVENT_LOGS);
+  var selectedEvts = {};
+  var draftEvts = {};
+  var expandedEvtCat = null;
+  /* 从通知记录页进入时默认选中对应事件，否则默认全选 */
+  (function initEvtSelection(){
+    var pEvt = params.get('evt');
+    if (pEvt && EVENT_LOGS[pEvt]) selectedEvts[pEvt] = true;
+    else allEvtNames.forEach(function(e){ selectedEvts[e] = true; });
+  })();
+  var warnLimit = 5; /* 默认展示 5 条示例数据 */
+  var scrollLoading = false;
+
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function escJs(v){ return String(v==null?'':v).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+  function lvCls(lv){ return { '高风险':'lv-high','中风险':'lv-medium','低风险':'lv-low','提示':'lv-info' }[lv] || 'lv-info'; }
+
+  function evtTree(){
+    var tree = [];
+    allEvtNames.forEach(function(e){
+      var cat = EVT_CAT[e] || '设备异常';
+      var g = tree.filter(function(t){ return t.cat === cat; })[0];
+      if (!g){ g = { cat:cat, evts:[] }; tree.push(g); }
+      g.evts.push(e);
+    });
+    tree.sort(function(a,b){
+      var wa = CAT_ORDER.indexOf(a.cat), wb = CAT_ORDER.indexOf(b.cat);
+      if (wa < 0) wa = 99;
+      if (wb < 0) wb = 99;
+      return wa - wb;
+    });
+    return tree;
+  }
+  function evtMapIsAll(map){
+    return allEvtNames.length > 0 && allEvtNames.every(function(e){ return map[e]; });
+  }
+  function evtSummary(map){
+    var keys = Object.keys(map).filter(function(k){ return map[k]; });
+    if (!keys.length) return '未选择';
+    if (evtMapIsAll(map)) return '全部事件';
+    var catHit = null;
+    evtTree().forEach(function(g){
+      if (catHit) return;
+      if (g.evts.length === keys.length && g.evts.every(function(e){ return map[e]; })) catHit = g.cat;
+    });
+    return catHit || (keys.length === 1 ? keys[0] : '已选 ' + keys.length + ' 项');
+  }
+  function renderEvtFilter(){
+    var btn = document.getElementById('evtFilterBtn');
+    btn.textContent = evtSummary(selectedEvts) + ' ⌄';
+  }
+  function openEvtPanel(){
+    draftEvts = {};
+    Object.keys(selectedEvts).forEach(function(k){ if (selectedEvts[k]) draftEvts[k] = true; });
+    expandedEvtCat = null;
+    if (!evtMapIsAll(draftEvts)){
+      var keys = Object.keys(draftEvts);
+      for (var i = 0; i < keys.length; i++){
+        var hit = evtTree().filter(function(g){ return g.evts.indexOf(keys[i]) > -1; })[0];
+        if (hit){ expandedEvtCat = hit.cat; break; }
+      }
+    }
+    renderEvtOptions();
+    document.getElementById('evtPanel').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeEvtPanel(){
+    document.getElementById('evtPanel').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function confirmEvtPanel(){
+    var keys = Object.keys(draftEvts).filter(function(k){ return draftEvts[k]; });
+    if (!keys.length){ toast('请至少选择一项通知事件'); return; }
+    selectedEvts = {};
+    keys.forEach(function(k){ selectedEvts[k] = true; });
+    closeEvtPanel();
+    renderEvtFilter();
+    warnLimit = 5;
+    renderVehicle();
+  }
+  function toggleAllEvts(){
+    if (evtMapIsAll(draftEvts)) draftEvts = {};
+    else { draftEvts = {}; allEvtNames.forEach(function(e){ draftEvts[e] = true; }); }
+    renderEvtOptions();
+  }
+  function toggleEvtCat(cat){
+    var g = evtTree().filter(function(x){ return x.cat === cat; })[0];
+    if (!g) return;
+    if (g.evts.every(function(e){ return draftEvts[e]; })){
+      g.evts.forEach(function(e){ delete draftEvts[e]; });
+    } else {
+      g.evts.forEach(function(e){ draftEvts[e] = true; });
+    }
+    renderEvtOptions();
+  }
+  function toggleDraftEvt(e){
+    if (draftEvts[e]) delete draftEvts[e];
+    else draftEvts[e] = true;
+    renderEvtOptions();
+  }
+  function toggleEvtExpand(cat){
+    expandedEvtCat = expandedEvtCat === cat ? null : cat;
+    renderEvtOptions();
+  }
+  function renderEvtOptions(){
+    var box = document.getElementById('evtOptions');
+    if (!box) return;
+    var st = box.scrollTop;
+    var allOn = evtMapIsAll(draftEvts);
+    var html = '<div class="evt-row evt-all" onclick="toggleAllEvts()">'
+      + '<span style="width:20px;flex-shrink:0"></span>'
+      + '<span class="evt-check' + (allOn ? ' on' : '') + '"></span>'
+      + '<span class="evt-name">全部事件</span>'
+      + '</div>';
+    var html2 = '';
+    evtTree().forEach(function(g){
+      var cnt = g.evts.filter(function(e){ return draftEvts[e]; }).length;
+      var checkCls = cnt === g.evts.length ? ' on' : (cnt > 0 ? ' half' : '');
+      var isOpen = expandedEvtCat === g.cat;
+      var cntHtml = (cnt > 0 && cnt < g.evts.length)
+        ? '<span class="evt-count">已选 ' + cnt + '/' + g.evts.length + '</span>' : '';
+      html2 += '<div class="evt-group">'
+        + '<div class="evt-row" onclick="toggleEvtExpand(\'' + escJs(g.cat) + '\')">'
+        +   '<span class="evt-caret' + (isOpen ? ' open' : '') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg></span>'
+        +   '<span class="evt-check' + checkCls + '" onclick="event.stopPropagation();toggleEvtCat(\'' + escJs(g.cat) + '\')"></span>'
+        +   '<span class="evt-name">' + esc(g.cat) + '</span>'
+        +   cntHtml
+        + '</div>';
+      if (isOpen){
+        html2 += '<div class="evt-sub">';
+        g.evts.forEach(function(e){
+          var on = !!draftEvts[e];
+          html2 += '<div class="evt-subrow" onclick="toggleDraftEvt(\'' + escJs(e) + '\')">'
+            + '<span class="evt-check' + (on ? ' on' : '') + '"></span>'
+            + '<span class="evt-name">' + esc(e) + '</span>'
+            + '</div>';
+        });
+        html2 += '</div>';
+      }
+      html2 += '</div>';
+    });
+    box.innerHTML = (html + html2) || '<div class="evt-empty">暂无可选事件</div>';
+    box.scrollTop = st;
+    var ok = document.getElementById('evtConfirm');
+    var picked = Object.keys(draftEvts).filter(function(k){ return draftEvts[k]; }).length;
+    if (ok) ok.textContent = (allOn || !picked) ? '确认' : '确认 (' + picked + ')';
+  }
+
+  function renderVehicle(){
+    document.getElementById('selfVal').textContent = selfParam || DEV_SELF[devParam] || '—';
+    document.getElementById('devNameVal').textContent = DEV_NAMES[devParam] || '未知类型';
+    document.getElementById('devTypeTag').textContent = DEV_TYPES[devParam] || '自有';
+    document.getElementById('devCodeVal').textContent = DEV_CODES[devParam] || '—';
+    var sel = document.getElementById('daySelect');
+    sel.innerHTML = ALL_DATES.map(function(d, i){
+      var label = i===0 ? '今天' : esc(d);
+      return '<option value="'+esc(d)+'"'+(d===curDay?' selected':'')+'>'+label+'</option>';
+    }).join('');
+    sel.value = curDay;
+    sel.onchange = function(){ curDay = sel.value; warnLimit = 5; renderVehicle(); };
+
+    var warnings = [];
+    Object.keys(EVENT_LOGS).forEach(function(evt){
+      if (!selectedEvts[evt]) return;
+      var logs = EVENT_LOGS[evt].filter(function(l){
+        return (!devParam || l.dev === devParam) && l.t.indexOf(curDay + ' ') === 0;
+      });
+      if (logs.length){
+        logs.sort(function(a,b){ return b.t.localeCompare(a.t); });
+        warnings.push({ evt:evt, lv:EVT_LEVEL[evt] || '提示', logs:logs });
+      }
+    });
+    var LV_WEIGHT = { '高风险':0, '中风险':1, '低风险':2, '提示':3 };
+    warnings.sort(function(a,b){
+      var wa = LV_WEIGHT[a.lv] == null ? 9 : LV_WEIGHT[a.lv];
+      var wb = LV_WEIGHT[b.lv] == null ? 9 : LV_WEIGHT[b.lv];
+      if (wa !== wb) return wa - wb;
+      return b.logs[0].t.localeCompare(a.logs[0].t);
+    });
+
+    var total = warnings.reduce(function(s,w){ return s + w.logs.length; }, 0);
+    var shown = 0;
+    var visibleWarnings = [];
+    warnings.forEach(function(w){
+      if (shown >= warnLimit) return;
+      var take = Math.min(w.logs.length, warnLimit - shown);
+      visibleWarnings.push({ evt:w.evt, lv:w.lv, logs:w.logs.slice(0, take) });
+      shown += take;
+    });
+    document.getElementById('warnCount').textContent = total;
+
+    var box = document.getElementById('warningList');
+    if (!warnings.length){
+      box.innerHTML = '<div class="empty-logs" onclick="document.getElementById(\'daySelect\').focus()">'
+        + EMPTY_ICON
+        + '<div class="empty-title">当天暂无预警数据</div>'
+        + '<div class="empty-tip">切换日期查看</div>'
+        + '</div>';
+      return;
+    }
+
+    box.innerHTML = visibleWarnings.map(function(w){
+      var groups = [];
+      w.logs.forEach(function(l){
+        var key = l.t.slice(0,11);
+        var g = groups.filter(function(x){ return x.key === key; })[0];
+        if (!g){ g = { key:key, logs:[] }; groups.push(g); }
+        g.logs.push(l);
+      });
+      var groupHtml = groups.map(function(g){
+        var time = g.logs[0].t.slice(6,11);
+        return '<div class="occ-group">'
+          + '<div class="occ-group-head"><span class="occ-time">'+esc(time)+'</span>'
+          + '<span class="occ-val">触发值 <b>'+esc(g.logs[0].v || '—')+'</b></span>'
+          + '</div></div>';
+      }).join('');
+      return '<div class="warn-card">'
+        + '<div class="warn-head">'
+        +   '<span class="warn-name">'+esc(w.evt)+'</span>'
+        +   '<span class="lv-tag '+lvCls(w.lv)+'">'+esc(w.lv)+'</span>'
+        +   '<span class="warn-count">'+w.logs.length+'条</span>'
+        + '</div>'
+        + groupHtml
+        + '</div>';
+    }).join('');
+    if (total > shown){
+      box.innerHTML += '<div class="scroll-load" id="scrollLoad" onclick="loadMoreVehicle()">加载更多</div>';
+    } else {
+      box.innerHTML += '<div class="scroll-load done">已全部加载</div>';
+    }
+  }
+  renderEvtFilter();
+  renderVehicle();
+
+  function showMoreVehicle(){
+    warnLimit += 5;
+    renderVehicle();
+  }
+  function loadMoreVehicle(){
+    if (scrollLoading) return;
+    var load = document.getElementById('scrollLoad');
+    if (!load || load.classList.contains('done')) return;
+    scrollLoading = true;
+    load.classList.add('loading');
+    load.innerHTML = '<span class="spinner"></span>加载中...';
+    setTimeout(function(){ scrollLoading = false; showMoreVehicle(); }, 500);
+  }
+  function bindScrollLoadVehicle(){
+    var box = document.querySelector('.content');
+    if (!box || box._scrollBound) return;
+    box._scrollBound = true;
+    box.addEventListener('scroll', function(){
+      var load = document.getElementById('scrollLoad');
+      if (!load || load.classList.contains('done') || scrollLoading) return;
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 40) loadMoreVehicle();
+    }, {passive:true});
+  }
+  bindScrollLoadVehicle();
+
+  function goBack(){
+    if (window.history.length > 1){ window.history.back(); return; }
+    window.location.href = '预警列表.html';
+  }
+  function copyDevCode(){
+    var code = DEV_CODES[devParam] || '—';
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    } catch (e) {}
+    toast('已复制设备编码');
+  }
+
+  function toast(msg){
+    var t = document.getElementById('toast');
+    if (!t) { t = document.createElement('div'); t.className = 'toast'; t.id = 'toast'; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tid); t._tid = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }
+</script>
+</body>
+</html>

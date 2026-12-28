@@ -688,7 +688,11 @@
     } else { fallback(); }
     closeShare();
     toast('链接已复制，24 小时后失效');
-    setTimeout(function(){ window.location.href = '分享链接失效.html'; }, 900);
+    setTimeout(function(){
+      window.location.href = '设备预警详情-分享.html?dev=' + encodeURIComponent(devParam)
+        + '&self=' + encodeURIComponent(selfParam || '')
+        + '&day=' + encodeURIComponent(curDay);
+    }, 900);
   }
   function shareWhatsApp(){
     closeShare();
