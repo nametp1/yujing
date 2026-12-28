@@ -45,16 +45,40 @@
   .card-title .ico { width:20px; height:20px; border-radius:50%; background:#1890ff; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .dev-type-tag { margin-left:auto; display:inline-block; padding:3px 10px; border-radius:11px; background:#eaf3ff; color:#1677ff; font-size:12px; font-weight:600; }
   .evt-filter-btn { margin-left:auto; max-width:150px; display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border:0; border-radius:12px; background:#eaf3ff; color:#1677ff; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  /* 事件选择半弹窗 */
+  /* 事件选择半弹窗（二级分类 + 多选） */
   .evt-panel { position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:320; display:none; }
   .evt-panel.open { display:block; }
-  .evt-sheet { position:absolute; left:0; right:0; bottom:0; max-height:55vh; background:#fff; border-radius:16px 16px 0 0; display:flex; flex-direction:column; }
-  .evt-sheet-head { padding:16px; border-bottom:1px solid #f0f2f5; font-size:16px; font-weight:700; display:flex; justify-content:space-between; align-items:center; }
+  .evt-sheet { position:absolute; left:0; right:0; bottom:0; max-width:414px; margin:0 auto; max-height:72vh; background:#fff; border-radius:16px 16px 0 0; display:flex; flex-direction:column; overflow:hidden; }
+  .evt-sheet-head { padding:16px; border-bottom:1px solid #f0f2f5; font-size:16px; font-weight:700; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; }
   .evt-sheet-head button { border:0; background:none; font-size:22px; color:#888; cursor:pointer; line-height:1; }
-  .evt-sheet-body { overflow-y:auto; -webkit-overflow-scrolling:touch; padding:4px 0 16px; }
-  .evt-option { padding:12px 18px; border-bottom:1px solid #f7f8fa; font-size:14px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
-  .evt-option.active { background:#f0f7ff; color:#1677ff; font-weight:600; }
-  .evt-option .tick { color:#1677ff; font-weight:700; }
+  .evt-sheet-body { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 0 6px; }
+  .evt-sheet-body::-webkit-scrollbar { display:none; }
+  .evt-sheet-foot { display:flex; gap:10px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid #f0f2f5; flex-shrink:0; }
+  .evt-btn { flex:1; height:42px; border-radius:8px; font-size:15px; font-family:inherit; cursor:pointer; }
+  .evt-btn.cancel { background:#f5f6f8; border:0; color:#333; }
+  .evt-btn.ok { background:#1677ff; border:0; color:#fff; font-weight:600; }
+  .evt-btn:active { opacity:.82; }
+  .evt-row { display:flex; align-items:center; gap:10px; min-height:52px; padding:0 16px; cursor:pointer; background:#fff; -webkit-tap-highlight-color:transparent; }
+  .evt-row:active { background:#fafbfc; }
+  .evt-row.evt-all { border-bottom:1px solid #f0f1f3; }
+  .evt-row.evt-all .evt-name { font-weight:600; color:#111; }
+  .evt-caret { width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#8a94a2; transition:transform .2s; }
+  .evt-caret.open { transform:rotate(90deg); }
+  .evt-check { position:relative; width:20px; height:20px; border-radius:5px; border:1.5px solid #b9c0ca; background:#fff; flex-shrink:0; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+  .evt-check.on, .evt-check.half { background:#1677ff; border-color:#1677ff; }
+  .evt-check.on::after { content:''; width:10px; height:5px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:rotate(-45deg) translate(1px,-1px); }
+  .evt-check.half::after { content:''; width:10px; height:2px; background:#fff; border-radius:1px; }
+  .evt-name { flex:1; min-width:0; font-size:15px; color:#222; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .evt-count { flex-shrink:0; font-size:12px; color:#1677ff; background:#eaf3ff; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+  .evt-group { border-bottom:1px solid #f3f4f6; }
+  .evt-group:last-child { border-bottom:0; }
+  .evt-sub { padding:2px 0 6px; background:#fafbfc; }
+  .evt-subrow { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 16px 0 46px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .evt-subrow:active { background:#f2f4f7; }
+  .evt-subrow .evt-name { font-size:14px; color:#555; }
+  .evt-subrow .evt-check { width:18px; height:18px; border-radius:4px; }
+  .evt-subrow .evt-check.on::after { width:9px; height:5px; }
+  .evt-empty { padding:28px 16px; text-align:center; font-size:13px; color:#9aa3af; }
 
   .row { display:flex; align-items:flex-start; gap:12px; padding:11px 0; border-bottom:1px solid #f4f5f7; font-size:14px; }
   .row:last-child { border-bottom:0; }
@@ -166,7 +190,7 @@
         设备信息
         <span class="dev-type-tag" id="devTypeTag">自有</span>
       </div>
-      <div class="row"><span class="k">设备名称</span><span class="v" id="devNameVal">—</span></div>
+      <div class="row"><span class="k">设备类型</span><span class="v" id="devNameVal">—</span></div>
       <div class="row"><span class="k">设备编码</span><span class="v"><span id="devCodeVal">—</span> <span class="link" onclick="copyDevCode()">复制</span></span></div>
       <div class="row"><span class="k">自编号</span><span class="v" id="selfVal">—</span></div>
     </div>
@@ -189,11 +213,15 @@
   </div>
 </div>
 
-<!-- 事件选择半弹窗 -->
+<!-- 事件选择半弹窗（二级分类 + 多选） -->
 <div class="evt-panel" id="evtPanel" onclick="if(event.target.id==='evtPanel')closeEvtPanel()">
   <div class="evt-sheet">
     <div class="evt-sheet-head"><span>选择通知事件</span><button type="button" onclick="closeEvtPanel()">×</button></div>
     <div class="evt-sheet-body" id="evtOptions"></div>
+    <div class="evt-sheet-foot">
+      <button type="button" class="evt-btn cancel" onclick="closeEvtPanel()">取消</button>
+      <button type="button" class="evt-btn ok" id="evtConfirm" onclick="confirmEvtPanel()">确认</button>
+    </div>
   </div>
 </div>
 
@@ -318,11 +346,11 @@
     '保养即将到期':'提示'
   };
   var DEV_NAMES = {
-    'HSZX2431003332': '自卸车318-316（电动）',
-    'HRZX2431014230': '中挖HR230',
-    'HSZX2431003462': '轮式装载机ZL50',
-    'HRZX2431014148': '自卸车EX148',
-    'SY005NCD13058': '中挖SY058'
+    'HSZX2431003332': '自卸车',
+    'HRZX2431014230': '挖掘机',
+    'HSZX2431003462': '装载机',
+    'HRZX2431014148': '自卸车',
+    'SY005NCD13058': '挖掘机'
   };
   var DEV_TYPES = {
     'HSZX2431003332': '自有',
@@ -354,30 +382,170 @@
   var selfParam = params.get('self') || DEV_SELF[devParam] || '—';
   var dayParam = params.get('day') || '11-18';
   var curDay = ALL_DATES.indexOf(dayParam) > -1 ? dayParam : ALL_DATES[0];
-  var evtFilter = params.get('evt') || '全部'; /* 从通知记录页进入时默认选中对应事件 */
+  /* 事件所属分类（与预警列表统一分类） */
+  var EVT_CAT = {
+    '电子围栏报警':'位置预警',
+    '主动安全报警':'作业安全',
+    '长时间怠速':'设备异常',
+    '高水温':'设备异常',
+    '胎压异常':'设备异常',
+    '电池电量过低':'设备异常',
+    '举升机构异常':'设备异常',
+    '保养即将到期':'设备异常',
+    '机油压力过低（P013）':'故障码'
+  };
+  var CAT_ORDER = ['驾驶安全','位置预警','作业安全','设备异常','燃油异常','故障码'];
+  var allEvtNames = Object.keys(EVENT_LOGS);
+  var selectedEvts = {};
+  var draftEvts = {};
+  var expandedEvtCat = null;
+  /* 从通知记录页进入时默认选中对应事件，否则默认全选 */
+  (function initEvtSelection(){
+    var pEvt = params.get('evt');
+    if (pEvt && EVENT_LOGS[pEvt]) selectedEvts[pEvt] = true;
+    else allEvtNames.forEach(function(e){ selectedEvts[e] = true; });
+  })();
   var warnLimit = 5; /* 默认展示 5 条示例数据 */
   var scrollLoading = false;
 
   function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function escJs(v){ return String(v==null?'':v).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
   function lvCls(lv){ return { '高风险':'lv-high','中风险':'lv-medium','低风险':'lv-low','提示':'lv-info' }[lv] || 'lv-info'; }
 
+  function evtTree(){
+    var tree = [];
+    allEvtNames.forEach(function(e){
+      var cat = EVT_CAT[e] || '设备异常';
+      var g = tree.filter(function(t){ return t.cat === cat; })[0];
+      if (!g){ g = { cat:cat, evts:[] }; tree.push(g); }
+      g.evts.push(e);
+    });
+    tree.sort(function(a,b){
+      var wa = CAT_ORDER.indexOf(a.cat), wb = CAT_ORDER.indexOf(b.cat);
+      if (wa < 0) wa = 99;
+      if (wb < 0) wb = 99;
+      return wa - wb;
+    });
+    return tree;
+  }
+  function evtMapIsAll(map){
+    return allEvtNames.length > 0 && allEvtNames.every(function(e){ return map[e]; });
+  }
+  function evtSummary(map){
+    var keys = Object.keys(map).filter(function(k){ return map[k]; });
+    if (!keys.length) return '未选择';
+    if (evtMapIsAll(map)) return '全部事件';
+    var catHit = null;
+    evtTree().forEach(function(g){
+      if (catHit) return;
+      if (g.evts.length === keys.length && g.evts.every(function(e){ return map[e]; })) catHit = g.cat;
+    });
+    return catHit || (keys.length === 1 ? keys[0] : '已选 ' + keys.length + ' 项');
+  }
   function renderEvtFilter(){
     var btn = document.getElementById('evtFilterBtn');
-    btn.textContent = (evtFilter === '全部' ? '全部事件' : evtFilter) + ' ⌄';
-    var opts = ['全部'].concat(Object.keys(EVENT_LOGS));
-    document.getElementById('evtOptions').innerHTML = opts.map(function(e){
-      var active = e === evtFilter;
-      return '<div class="evt-option'+(active?' active':'')+'" onclick="pickEvt(\''+esc(e)+'\')">'
-        + esc(e === '全部' ? '全部事件' : e) + (active ? '<span class="tick">✓</span>' : '') + '</div>';
-    }).join('');
+    btn.textContent = evtSummary(selectedEvts) + ' ⌄';
   }
-  function openEvtPanel(){ renderEvtFilter(); document.getElementById('evtPanel').classList.add('open'); }
-  function closeEvtPanel(){ document.getElementById('evtPanel').classList.remove('open'); }
-  function pickEvt(e){ evtFilter = e; closeEvtPanel(); renderEvtFilter(); warnLimit = 5; renderVehicle(); }
+  function openEvtPanel(){
+    draftEvts = {};
+    Object.keys(selectedEvts).forEach(function(k){ if (selectedEvts[k]) draftEvts[k] = true; });
+    expandedEvtCat = null;
+    if (!evtMapIsAll(draftEvts)){
+      var keys = Object.keys(draftEvts);
+      for (var i = 0; i < keys.length; i++){
+        var hit = evtTree().filter(function(g){ return g.evts.indexOf(keys[i]) > -1; })[0];
+        if (hit){ expandedEvtCat = hit.cat; break; }
+      }
+    }
+    renderEvtOptions();
+    document.getElementById('evtPanel').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeEvtPanel(){
+    document.getElementById('evtPanel').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function confirmEvtPanel(){
+    var keys = Object.keys(draftEvts).filter(function(k){ return draftEvts[k]; });
+    if (!keys.length){ toast('请至少选择一项通知事件'); return; }
+    selectedEvts = {};
+    keys.forEach(function(k){ selectedEvts[k] = true; });
+    closeEvtPanel();
+    renderEvtFilter();
+    warnLimit = 5;
+    renderVehicle();
+  }
+  function toggleAllEvts(){
+    if (evtMapIsAll(draftEvts)) draftEvts = {};
+    else { draftEvts = {}; allEvtNames.forEach(function(e){ draftEvts[e] = true; }); }
+    renderEvtOptions();
+  }
+  function toggleEvtCat(cat){
+    var g = evtTree().filter(function(x){ return x.cat === cat; })[0];
+    if (!g) return;
+    if (g.evts.every(function(e){ return draftEvts[e]; })){
+      g.evts.forEach(function(e){ delete draftEvts[e]; });
+    } else {
+      g.evts.forEach(function(e){ draftEvts[e] = true; });
+    }
+    renderEvtOptions();
+  }
+  function toggleDraftEvt(e){
+    if (draftEvts[e]) delete draftEvts[e];
+    else draftEvts[e] = true;
+    renderEvtOptions();
+  }
+  function toggleEvtExpand(cat){
+    expandedEvtCat = expandedEvtCat === cat ? null : cat;
+    renderEvtOptions();
+  }
+  function renderEvtOptions(){
+    var box = document.getElementById('evtOptions');
+    if (!box) return;
+    var st = box.scrollTop;
+    var allOn = evtMapIsAll(draftEvts);
+    var html = '<div class="evt-row evt-all" onclick="toggleAllEvts()">'
+      + '<span style="width:20px;flex-shrink:0"></span>'
+      + '<span class="evt-check' + (allOn ? ' on' : '') + '"></span>'
+      + '<span class="evt-name">全部事件</span>'
+      + '</div>';
+    var html2 = '';
+    evtTree().forEach(function(g){
+      var cnt = g.evts.filter(function(e){ return draftEvts[e]; }).length;
+      var checkCls = cnt === g.evts.length ? ' on' : (cnt > 0 ? ' half' : '');
+      var isOpen = expandedEvtCat === g.cat;
+      var cntHtml = (cnt > 0 && cnt < g.evts.length)
+        ? '<span class="evt-count">已选 ' + cnt + '/' + g.evts.length + '</span>' : '';
+      html2 += '<div class="evt-group">'
+        + '<div class="evt-row" onclick="toggleEvtExpand(\'' + escJs(g.cat) + '\')">'
+        +   '<span class="evt-caret' + (isOpen ? ' open' : '') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg></span>'
+        +   '<span class="evt-check' + checkCls + '" onclick="event.stopPropagation();toggleEvtCat(\'' + escJs(g.cat) + '\')"></span>'
+        +   '<span class="evt-name">' + esc(g.cat) + '</span>'
+        +   cntHtml
+        + '</div>';
+      if (isOpen){
+        html2 += '<div class="evt-sub">';
+        g.evts.forEach(function(e){
+          var on = !!draftEvts[e];
+          html2 += '<div class="evt-subrow" onclick="toggleDraftEvt(\'' + escJs(e) + '\')">'
+            + '<span class="evt-check' + (on ? ' on' : '') + '"></span>'
+            + '<span class="evt-name">' + esc(e) + '</span>'
+            + '</div>';
+        });
+        html2 += '</div>';
+      }
+      html2 += '</div>';
+    });
+    box.innerHTML = (html + html2) || '<div class="evt-empty">暂无可选事件</div>';
+    box.scrollTop = st;
+    var ok = document.getElementById('evtConfirm');
+    var picked = Object.keys(draftEvts).filter(function(k){ return draftEvts[k]; }).length;
+    if (ok) ok.textContent = (allOn || !picked) ? '确认' : '确认 (' + picked + ')';
+  }
 
   function renderVehicle(){
     document.getElementById('selfVal').textContent = selfParam || DEV_SELF[devParam] || '—';
-    document.getElementById('devNameVal').textContent = DEV_NAMES[devParam] || '未知设备';
+    document.getElementById('devNameVal').textContent = DEV_NAMES[devParam] || '未知类型';
     document.getElementById('devTypeTag').textContent = DEV_TYPES[devParam] || '自有';
     document.getElementById('devCodeVal').textContent = DEV_CODES[devParam] || '—';
     var sel = document.getElementById('daySelect');
@@ -390,7 +558,7 @@
 
     var warnings = [];
     Object.keys(EVENT_LOGS).forEach(function(evt){
-      if (evtFilter !== '全部' && evt !== evtFilter) return;
+      if (!selectedEvts[evt]) return;
       var logs = EVENT_LOGS[evt].filter(function(l){
         return (!devParam || l.dev === devParam) && l.t.indexOf(curDay + ' ') === 0;
       });

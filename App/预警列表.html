@@ -300,8 +300,21 @@
   .merge-meta{margin-top:8px;font-size:13px;color:#9aa3af;line-height:1.5}
   .merge-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:#b0b4ba}
   .merge-more{color:#c1c6cd;text-decoration:none;cursor:pointer}
-  /* 左滑露出的操作层（需求6） */
-  .merge-front{position:relative;background:#fff;z-index:1;padding:14px 16px;cursor:pointer}
+  /* 左滑露出的操作层（不再接收） */
+  .merge-front{position:relative;background:#fff;z-index:1;padding:14px 16px;cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.3,1);will-change:transform;touch-action:pan-y}
+  .swipe-mute{position:absolute;right:0;top:0;bottom:0;width:92px;border:0;background:#e60012;color:#fff;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:0;-webkit-tap-highlight-color:transparent}
+  .swipe-mute:active{background:#c9000f}
+  /* 不再接收二次确认弹窗 */
+  .confirm-mask{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;padding:24px}
+  .confirm-mask.open{display:flex;animation:maskIn .2s ease}
+  .confirm-box{width:100%;max-width:320px;background:#fff;border-radius:14px;padding:22px 20px 16px;text-align:center;box-sizing:border-box}
+  .confirm-title{font-size:17px;font-weight:700;color:#111111}
+  .confirm-desc{margin-top:10px;font-size:13px;color:#8a94a2;line-height:1.6}
+  .confirm-actions{display:flex;gap:10px;margin-top:20px}
+  .confirm-actions button{flex:1;height:42px;border-radius:8px;font-size:15px;font-family:inherit;cursor:pointer}
+  .confirm-actions .cf-cancel{border:1px solid #e5e9ef;background:#fff;color:#555}
+  .confirm-actions .cf-ok{border:0;background:#e60012;color:#fff;font-weight:600}
+  .confirm-actions button:active{opacity:.8}
   /* ===== 筛选半弹窗（预警时间 / 预警等级 / 预警类型入口） ===== */
   .type-mask{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
   .type-mask.open{display:flex;animation:maskIn .2s ease}
@@ -514,6 +527,17 @@
   </div>
 </div>
 
+<div class="confirm-mask" id="muteMask" onclick="if(event.target.id==='muteMask')closeMute()">
+  <div class="confirm-box" role="dialog" aria-modal="true" aria-label="确认不再接收">
+    <div class="confirm-title">确认不再接收？</div>
+    <div class="confirm-desc" id="muteDesc"></div>
+    <div class="confirm-actions">
+      <button type="button" class="cf-cancel" onclick="closeMute()">取消</button>
+      <button type="button" class="cf-ok" onclick="confirmMute()">确认</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -540,12 +564,11 @@
   var IGNORED = {};
   var categoryOff = {};
   function syncIgnoredFromStorage(){
-    Object.keys(IGNORED).forEach(function(k){ delete IGNORED[k]; });
     try {
       var saved = JSON.parse(sessionStorage.getItem('warnCategoryOff') || '{}');
       sessionStorage.removeItem('warnCategoryOff');
       Object.keys(saved).forEach(function(k){
-        if (saved[k]) IGNORED[k] = true;
+        if (saved[k]){ IGNORED[k] = true; categoryOff[k] = true; }
       });
     } catch (e) {}
   }
@@ -997,10 +1020,131 @@
     });
   }
 
+  /* ===== 预警事件卡片左滑：露出「不再接收」 ===== */
+  var SWIPE_W = 92;
+  var swipeState = null;
+  var openSwipeFront = null;
+
+  function swipeStart(e, el){
+    if (e.type === 'mousedown' && e.button !== 0) return;
+    var t = e.touches ? e.touches[0] : e;
+    if (!t) return;
+    if (e.touches && e.touches.length > 1) return;
+    if (openSwipeFront && openSwipeFront !== el) closeSwipeFront();
+    var opened = el.classList.contains('swiped');
+    swipeState = {
+      el: el,
+      startX: t.clientX,
+      startY: t.clientY,
+      base: opened ? -SWIPE_W : 0,
+      pos: opened ? -SWIPE_W : 0,
+      horizontal: null,
+      moved: false
+    };
+    el.style.transition = 'none';
+    if (e.type === 'mousedown'){
+      document.addEventListener('mousemove', swipeMouseMove);
+      document.addEventListener('mouseup', swipeMouseUp);
+      e.preventDefault();
+    }
+  }
+  function swipeMoveCore(el, x, y, ev){
+    if (!swipeState || swipeState.el !== el) return;
+    var dx = x - swipeState.startX;
+    var dy = y - swipeState.startY;
+    if (swipeState.horizontal === null){
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      swipeState.horizontal = Math.abs(dx) > Math.abs(dy);
+      if (!swipeState.horizontal){
+        swipeState = null;
+        el.style.transition = '';
+        return;
+      }
+    }
+    if (!swipeState.horizontal) return;
+    if (ev && ev.cancelable) ev.preventDefault();
+    var pos = swipeState.base + dx;
+    if (pos > 0) pos = 0;
+    if (pos < -SWIPE_W - 24) pos = -SWIPE_W - 24;
+    swipeState.pos = pos;
+    if (Math.abs(dx) > 6) swipeState.moved = true;
+    el.style.transform = 'translateX(' + pos + 'px)';
+  }
+  function swipeMove(e, el){
+    var t = e.touches ? e.touches[0] : e;
+    if (!t) return;
+    swipeMoveCore(el, t.clientX, t.clientY, e);
+  }
+  function swipeEndCore(el){
+    if (!swipeState || swipeState.el !== el) return;
+    var s = swipeState;
+    swipeState = null;
+    el.style.transition = '';
+    if (!s.horizontal) return;
+    if (s.moved){
+      el._swipeMoved = true;
+      setTimeout(function(){ el._swipeMoved = false; }, 320);
+    }
+    if ((s.pos || 0) <= -SWIPE_W / 2){
+      el.classList.add('swiped');
+      el.style.transform = 'translateX(-' + SWIPE_W + 'px)';
+      openSwipeFront = el;
+    } else {
+      el.classList.remove('swiped');
+      el.style.transform = '';
+      if (openSwipeFront === el) openSwipeFront = null;
+    }
+  }
+  function swipeEnd(e, el){ swipeEndCore(el); }
+  function swipeMouseMove(e){
+    if (!swipeState) return;
+    swipeMoveCore(swipeState.el, e.clientX, e.clientY, e);
+  }
+  function swipeMouseUp(e){
+    var el = swipeState ? swipeState.el : null;
+    document.removeEventListener('mousemove', swipeMouseMove);
+    document.removeEventListener('mouseup', swipeMouseUp);
+    if (el) swipeEndCore(el);
+  }
+  function closeSwipeFront(){
+    if (!openSwipeFront) return;
+    openSwipeFront.classList.remove('swiped');
+    openSwipeFront.style.transform = '';
+    openSwipeFront = null;
+  }
+
+  /* 不再接收：关闭该事件所属分类，隐藏整个分类并联动预警设置 */
+  var pendingMuteCat = null;
+  function askMute(cat){
+    pendingMuteCat = cat;
+    var desc = document.getElementById('muteDesc');
+    if (desc) desc.textContent = '将不再接收「' + cat + '」分类下的全部预警通知，可在预警设置中重新开启。';
+    closeSwipeFront();
+    var mask = document.getElementById('muteMask');
+    if (mask) mask.classList.add('open');
+  }
+  function closeMute(){
+    pendingMuteCat = null;
+    var mask = document.getElementById('muteMask');
+    if (mask) mask.classList.remove('open');
+  }
+  function confirmMute(){
+    var cat = pendingMuteCat;
+    closeMute();
+    if (!cat) return;
+    categoryOff[cat] = true;
+    IGNORED[cat] = true;
+    closeSwipeFront();
+    pruneTypeSel();
+    renderList();
+    toast('已不再接收「' + cat + '」的全部预警');
+  }
+
   function renderList(){
     syncIgnoredFromStorage();
     pruneTypeSel();
     renderFilterBtn();
+    openSwipeFront = null;
     if (curView === 'device'){ renderDeviceList(); return; }
     var items = sortEvents(filteredEvents());
     var box = document.getElementById('list');
@@ -1021,7 +1165,8 @@
           ? '<span class="merge-more" onclick="event.stopPropagation();toast(\'故障码类预警不提供详情页\')">查看详情 ›</span>'
           : '<a class="merge-more" href="预警通知记录.html?evt='+encodeURIComponent(x.evt)+'&lv='+encodeURIComponent(x.lv)+'&day='+encodeURIComponent(dayKey())+'" onclick="event.stopPropagation()">查看详情 ›</a>';
         html += '<div class="merge-card">'
-          + '<div class="merge-front" data-evt="'+esc(x.evt)+'" onclick="onCardClick(this)">'
+          + '<button type="button" class="swipe-mute" onclick="event.stopPropagation();askMute(\''+escJs(x.cat)+'\')">不再接收</button>'
+          + '<div class="merge-front" data-evt="'+esc(x.evt)+'" ontouchstart="swipeStart(event,this)" ontouchmove="swipeMove(event,this)" ontouchend="swipeEnd(event,this)" ontouchcancel="swipeEnd(event,this)" onmousedown="swipeStart(event,this)" onclick="onCardClick(this)">'
           +   '<div class="merge-top">'
           +     '<span class="merge-evt">'+esc(x.evt)+'</span>'
           +     '<span class="lv-tag '+lvCls(x.lv)+'">'+esc(x.lv)+'</span>'
@@ -1033,6 +1178,7 @@
           + '</div>';
       });
     });
+    openSwipeFront = null;
     box.innerHTML = html;
   }
 
@@ -1062,6 +1208,7 @@
 
   function renderDeviceList(){
     var box = document.getElementById('list');
+    openSwipeFront = null;
     var map = deviceWarningMap();
     var devs = Object.keys(map).map(function(k){ return map[k]; });
     devs.sort(function(a,b){ return b.count - a.count || a.dev.localeCompare(b.dev); });
@@ -1097,6 +1244,9 @@
   }
 
   function onCardClick(front){
+    if (front._swipeMoved){ front._swipeMoved = false; return; }
+    if (openSwipeFront === front){ closeSwipeFront(); return; }
+    if (openSwipeFront) { closeSwipeFront(); return; }
     var dev = front.getAttribute('data-dev');
     if (dev){ goDeviceDetail(dev, front.getAttribute('data-self')); return; }
     goDetail(front.getAttribute('data-evt'));
