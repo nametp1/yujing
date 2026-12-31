@@ -52,6 +52,8 @@
   .card-title .ico { width:20px; height:20px; border-radius:50%; background:#1890ff; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .dev-type-tag { margin-left:auto; display:inline-block; padding:3px 10px; border-radius:11px; background:#eaf3ff; color:#1677ff; font-size:12px; font-weight:600; }
   .evt-filter-btn { margin-left:auto; max-width:150px; display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border:0; border-radius:12px; background:#eaf3ff; color:#1677ff; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .evt-filter-btn:disabled { background:#f3f4f6; color:#b0b8c4; cursor:not-allowed; }
+  .evt-filter-btn:disabled:active { opacity:1; }
   /* 事件选择半弹窗（二级分类 + 多选） */
   .evt-panel { position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:320; display:none; }
   .evt-panel.open { display:block; }
@@ -208,7 +210,7 @@
       </div>
       <div class="date-line">
         <select class="date-select" id="daySelect"></select>
-        <button type="button" class="evt-filter-btn" id="evtFilterBtn" onclick="openEvtPanel()">全部事件 ⌄</button>
+        <button type="button" class="evt-filter-btn" id="evtFilterBtn" disabled>全部事件 ⌄</button>
       </div>
       <div class="warn-list" id="warningList"></div>
     </div>
@@ -431,6 +433,8 @@
     btn.textContent = evtSummary(selectedEvts) + ' ⌄';
   }
   function openEvtPanel(){
+    var btn = document.getElementById('evtFilterBtn');
+    if (btn && btn.disabled) return;
     draftEvts = {};
     Object.keys(selectedEvts).forEach(function(k){ if (selectedEvts[k]) draftEvts[k] = true; });
     expandedEvtCat = null;

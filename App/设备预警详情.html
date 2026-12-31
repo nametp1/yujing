@@ -687,22 +687,22 @@
       try { navigator.clipboard.writeText(SHARE_LINK).catch(fallback); } catch (e) { fallback(); }
     } else { fallback(); }
     closeShare();
-    toast('链接已复制，24 小时后失效');
+    toast('链接已复制，24 小时后失效', 3000);
     setTimeout(function(){
       window.location.href = '设备预警详情-分享.html?dev=' + encodeURIComponent(devParam)
         + '&self=' + encodeURIComponent(selfParam || '')
         + '&day=' + encodeURIComponent(curDay);
-    }, 900);
+    }, 2500);
   }
   function shareWhatsApp(){
     closeShare();
     toast('已唤起 WhatsApp 分享');
   }
-  function toast(msg){
+  function toast(msg, duration){
     var t = document.getElementById('toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast'; t.id = 'toast'; document.body.appendChild(t); }
     t.textContent = msg; t.classList.add('show');
-    clearTimeout(t._tid); t._tid = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+    clearTimeout(t._tid); t._tid = setTimeout(function(){ t.classList.remove('show'); }, duration || 1800);
   }
 </script>
 </body>
